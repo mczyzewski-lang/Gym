@@ -34,12 +34,23 @@ const DOW_FULL = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'S
 const GOAL_EX = 'pullup-over';
 const GOAL_REPS = 12;
 
-const dayById = (id) => DAYS.find((d) => d.id === id);
+// Plan wakacyjny: obwód bez siłowni, dostępny w czasie przerwy typu "wakacje".
+const VAC = { id: 'wakacje', name: 'Minimum bez siłowni', type: 'strength', color: 'green', meta: '2 × w tygodniu · 12–15 min', blocks: [
+  { circuit: true, rest: 75, restLabel: '60–90 s', between: 30, betweenLabel: '20–40 s', ex: [
+    E('vac-pushup', 'Pompki', 2, 8, 20, { bw: true, note: 'Trzymaj ciało w linii. Za łatwo? Opuszczaj się 3 s.' }),
+    E('vac-lunge', 'Zakroki', 2, 8, 12, { bw: true, per: ' / nogę', note: 'Cofnij jedną stopę. Wróć, odpychając się przednią. Na zdjęciu wersja z hantlami.' }),
+    E('vac-row', 'Wiosłowanie plecakiem', 2, 10, 15, { per: ' / rękę', note: 'Oprzyj wolną dłoń na udzie. Ciągnij łokieć do biodra. Do plecaka włóż butelki wody.' }),
+    E('vac-bridge', 'Most biodrowy na jednej nodze', 2, 8, 12, { bw: true, per: ' / nogę', note: 'Leżąc na plecach, wciśnij piętę w podłogę i unieś biodra.' }),
+    E('vac-plank', 'Deska bokiem', 2, 20, 30, { bw: true, unit: 's', per: ' s / stronę', note: 'Łokieć pod barkiem. Utrzymaj biodra w linii z tułowiem.' }),
+  ] },
+] };
+const VAC_PER_WEEK = 2;
+const dayById = (id) => [...DAYS, VAC].find((d) => d.id === id);
 const allEx = (day) => day.blocks.flatMap((b) => b.ex);
 const EX_BY_ID = {};
-DAYS.filter((d) => d.blocks).forEach((d) => allEx(d).forEach((e) => { EX_BY_ID[e.id] = Object.assign({ day: d }, e); }));
+[...DAYS, VAC].filter((d) => d.blocks).forEach((d) => allEx(d).forEach((e) => { EX_BY_ID[e.id] = Object.assign({ day: d }, e); }));
 const target = (e) => `${e.sets} × ${e.min === e.max ? e.min : e.min + '–' + e.max}${e.per || ''}`;
-const repRange = (e) => (e.min === e.max ? e.min : e.min + '–' + e.max) + (e.per || '') + ' powt.';
+const repRange = (e) => (e.min === e.max ? e.min : e.min + '–' + e.max) + (e.per || '') + (e.unit ? '' : ' powt.');
 
 /* ---------- Stan i zapis ---------- */
 const USER = 'Marek';
@@ -85,7 +96,7 @@ function weekDates(ref = new Date()) {
 }
 function fmtSet(s, e) {
   if (s.w > 0) return `${e && e.bw ? '+' : ''}${fmtNum(s.w)} kg × ${s.r}`;
-  return `${s.r} powt.`;
+  return `${s.r} ${e && e.unit ? e.unit : 'powt.'}`;
 }
 const fmtSetShort = (s) => (s.w > 0 ? `${fmtNum(s.w)}×${s.r}` : `${s.r}`);
 const score = (s) => (s.w > 0 ? s.w * (1 + s.r / 30) : s.r);
@@ -136,17 +147,23 @@ const parseDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); retur
 const BREAK_TYPES = { wakacje: 'Wakacje', choroba: 'Choroba' };
 const breakOn = (iso) => (state.breaks || []).find((b) => b.from <= iso && iso <= b.to);
 const dayDate = (monday, day) => { const x = new Date(monday); x.setDate(x.getDate() + day.dow - 1); return isoDate(x); };
+// Ile treningów wakacyjnych trzeba zrobić w tygodniu: 2 przy 4–5 dniach planu na wakacjach, 1 przy 2–3.
+function vacNeed(monday) {
+  const n = DAYS.filter((day) => (breakOn(dayDate(monday, day)) || {}).type === 'wakacje').length;
+  return n >= 4 ? VAC_PER_WEEK : n >= 2 ? 1 : 0;
+}
 // Ciąg liczy zaplanowane treningi zrobione bez opuszczenia. Trening można nadrobić do niedzieli.
 // Dni objęte przerwą (wakacje, choroba) nie liczą się i nie zerują ciągu.
 function game() {
   const cur = weekDates();
   const curKey = isoDate(cur[0]);
-  const byWeek = {};
+  const byWeek = {}, vacGot = {};
   for (const s of state.sessions) {
     const k = isoDate(weekDates(parseDate(s.date))[0]);
-    (byWeek[k] = byWeek[k] || new Set()).add(s.dayId);
+    if (s.dayId === VAC.id) vacGot[k] = (vacGot[k] || 0) + 1;
+    else (byWeek[k] = byWeek[k] || new Set()).add(s.dayId);
   }
-  const keys = Object.keys(byWeek).sort();
+  const keys = Object.keys(byWeek).concat(Object.keys(vacGot)).sort();
   let streak = 0, best = 0, perfect = 0, bestPerfect = 0, weekNo = 1;
   if (keys.length && keys[0] <= curKey) {
     weekNo = 0;
@@ -159,13 +176,17 @@ function game() {
         else if (breakOn(dayDate(d, day))) excused = true;
         else if (!isCur) streak = 0;
       }
+      // W tygodniu wakacyjnym obowiązuje minimum bez siłowni.
+      const got = vacGot[k] || 0;
+      if (!isCur && got < vacNeed(d)) streak = 0;
+      for (let i = 0; i < got; i++) best = Math.max(best, ++streak);
       if (DAYS.every((day) => done.has(day.id))) bestPerfect = Math.max(bestPerfect, ++perfect);
       else if (!isCur && !excused) perfect = 0;
       if (isCur) break;
     }
   }
   const pull = Math.max(0, ...history(GOAL_EX).flatMap((h) => h.sets.filter((x) => !x.w).map((x) => x.r)));
-  return { streak, best, perfect, bestPerfect, weekNo, total: state.sessions.length, pull, done: byWeek[curKey] || new Set(), onBreak: breakOn(today()) };
+  return { streak, best, perfect, bestPerfect, weekNo, total: state.sessions.length, pull, done: byWeek[curKey] || new Set(), onBreak: breakOn(today()), vacGot: vacGot[curKey] || 0, vacNeed: vacNeed(cur[0]) };
 }
 const BADGES = [
   { key: 'best', title: 'Treningi z rzędu', levels: [3, 5, 10, 20, 30, 50], color: 'orange', name: (n) => `${n} treningów z rzędu` },
@@ -254,7 +275,7 @@ function steps(day) {
     const n = Math.max(...b.ex.map((e) => e.sets));
     for (let i = 0; i < n; i++) {
       b.ex.forEach((e, k) => {
-        if (i < e.sets) out.push({ ex: e, rest: k === b.ex.length - 1 ? b.rest : 0, letter: b.ex.length > 1 ? 'AB'[k] : '' });
+        if (i < e.sets) out.push({ ex: e, rest: k === b.ex.length - 1 ? b.rest : b.between || 0, letter: b.ex.length > 1 && !b.circuit ? 'AB'[k] : '' });
       });
     }
   }
@@ -433,6 +454,8 @@ function viewPlan() {
   } else if (day.type === 'strength') body = planStrength(day, dates);
   else body = planCardio(day, dates);
 
+  const selBreak = breakOn(isoDate(dates[ui.sel]));
+  if (selBreak && selBreak.type === 'wakacje') body = planStrength(VAC, dates) + '<p class="eyebrow" style="margin:4px 0 10px">Zwykły plan na ten dzień</p>' + body;
   const a = state.active;
   const resume = a ? `<button class="banner" data-color="${dayById(a.dayId).color}" data-action="resume"><span>Trening w toku: ${dayById(a.dayId).name}</span><span>Wróć ›</span></button>` : '';
   const itv = state.itv ? `<button class="banner" data-color="teal" data-action="open-interval"><span>Interwały w toku</span><span>Wróć ›</span></button>` : '';
@@ -440,7 +463,7 @@ function viewPlan() {
   const streak = game().streak, onBreak = breakOn(today());
   const wk = new Set(state.sessions.filter((s) => s.date >= isoDate(dates[0]) && s.date <= isoDate(dates[6])).map((s) => s.dayId)).size;
   const todays = DAYS.find((d) => d.dow === todayIdx + 1);
-  return `<div class="top"><div class="hello"><p>Cześć, ${USER}!</p><h1>${todays ? 'Dziś: ' + todays.name : 'Dziś wolne'}</h1></div>
+  return `<div class="top"><div class="hello"><p>Cześć, ${USER}!</p><h1>${onBreak ? 'Dziś: ' + BREAK_TYPES[onBreak.type].toLowerCase() : todays ? 'Dziś: ' + todays.name : 'Dziś wolne'}</h1></div>
       <button class="stat fire ${streak ? '' : 'off'}" data-action="tab" data-tab="path" aria-label="Treningi z rzędu: ${streak}. Otwórz ścieżkę">${ICON.fire}${streak}</button>
       <span class="stat" style="color:var(--gold)" aria-label="Treningi w tym tygodniu: ${wk} z 5">${ICON.bolt}${wk}/5</span>
       <button class="icon-btn" data-action="settings" aria-label="Ustawienia">⚙</button></div>
@@ -455,23 +478,29 @@ function viewPlan() {
 
 function planStrength(day, dates) {
   const rows = day.blocks.map((b) => {
-    const pair = b.ex.length > 1;
+    const pair = b.ex.length > 1 && !b.circuit;
     const inner = b.ex.map((e, k) => {
       const last = lastOf(e.id);
       const lastTxt = last ? `Ostatnio ${fmtDate(last.date)}: ${last.sets.map(fmtSetShort).join(' · ')}` : 'Brak zapisów';
       return `<button class="ex" data-action="open-ex" data-ex="${e.id}">
         <span class="thumb-wrap"><img class="thumb" src="img/${e.id}-1.jpg" alt="" loading="lazy">${pair ? `<span class="badge">${'AB'[k]}</span>` : ''}</span>
         <span class="name">${e.name}<small>${lastTxt}</small></span>
-        <span class="target">${target(e)}<small>${!pair || k === 1 ? 'przerwa ' + b.restLabel : 'bez przerwy'}</small></span></button>`;
+        <span class="target">${target(e)}<small>${b.circuit ? (k < b.ex.length - 1 ? 'przerwa ' + b.betweenLabel : 'po rundzie ' + b.restLabel) : !pair || k === 1 ? 'przerwa ' + b.restLabel : 'bez przerwy'}</small></span></button>`;
     }).join('');
     return pair ? `<div class="pair">${inner}</div>` : inner;
   }).join('');
-  const done = weekDone(day.id, dates);
+  const vac = day === VAC;
+  const vacGot = state.sessions.filter((x) => x.dayId === VAC.id && x.date >= isoDate(dates[0]) && x.date <= isoDate(dates[6])).length;
+  const done = vac ? false : weekDone(day.id, dates);
   const isActive = state.active && state.active.dayId === day.id;
   return `<div class="card" data-color="${day.color}">
-    <div class="row spread"><h2>${day.name}</h2><span class="eyebrow">${DOW_FULL[day.dow - 1]}${done ? ' · zrobione ✓' : ''}</span></div>
+    <div class="row spread"><h2>${day.name}</h2><span class="eyebrow">${vac ? `Wakacje · ${vacGot} z ${VAC_PER_WEEK} w tym tyg.` : DOW_FULL[day.dow - 1] + (done ? ' · zrobione ✓' : '')}</span></div>
+    ${vac ? '<p class="muted small" style="margin-top:6px">2 rundy, 12–15 min, np. poniedziałek i czwartek. Zacznij od 2 minut marszu w miejscu, krążeń ramion i kilku przysiadów. Zostaw 2 powtórzenia w zapasie.</p>' : ''}
     <div class="ex-list">${rows}</div>
     <button class="btn" data-action="${isActive ? 'resume' : 'start'}" data-day="${day.id}">${isActive ? 'Wróć do treningu' : done ? 'Zrób jeszcze raz' : 'Zacznij trening'}</button>
+    ${vac ? `<p style="margin-top:12px;color:var(--acc);font-weight:800">Masz tylko 7 minut? Zrób jedną rundę i zakończ trening.</p>
+    <details style="margin-top:10px"><summary style="font-weight:800">Plecy bez plecaka</summary>
+      <p class="muted small" style="margin-top:6px">Masz drążek? Zamiast wiosła zrób 3–6 podciągnięć w rundzie. Bez plecaka i drążka: połóż się na brzuchu, ręce wyciągnij przed siebie, unieś dłonie i 12–15 razy ściągnij łokcie do żeber.</p></details>` : ''}
   </div>`;
 }
 
@@ -524,14 +553,15 @@ function viewWorkout() {
     now = `<div class="card now">
       <div class="row">${t.letter ? `<span class="badge">${t.letter}</span>` : ''}<h2>${e.name}</h2></div>
       ${demo(e, 'compact')}
-      <p class="setno">${t.editing ? 'Poprawka: seria' : 'Seria'} ${t.set + 1} z ${e.sets} · cel ${repRange(e)}</p>
+      ${day === VAC && e.note ? `<p class="muted small" style="margin-top:8px">${e.note}</p>` : ''}
+      <p class="setno">${t.editing ? 'Poprawka: ' : ''}${day === VAC ? 'Runda' : 'Seria'} ${t.set + 1} z ${e.sets} · cel ${repRange(e)}</p>
       <p class="muted small">${last ? `Ostatnio ${fmtDate(last.date)}: ${last.sets.map(fmtSetShort).join(' · ')}` : 'Pierwszy raz. Zacznij ostrożnie.'}</p>
       ${last ? `<p class="small" style="margin-top:4px;color:var(--gold)">${progression(e).next}</p>` : ''}
-      <div class="field"><label class="eyebrow" for="in-w">${e.bw ? 'Dodatkowe obciążenie (kg)' : 'Obciążenie (kg)'}</label>
+      <div class="field"><label class="eyebrow" for="in-w">${e.bw ? 'Dodatkowe obciążenie (kg)' : day === VAC ? 'Waga plecaka (kg), jeśli znasz' : 'Obciążenie (kg)'}</label>
         <div class="stepper"><button data-action="step" data-f="w" data-d="-2.5">−2,5</button><button data-action="step" data-f="w" data-d="-1">−1</button>
         <input id="in-w" inputmode="decimal" autocomplete="off" value="${fmtNum(draft.w)}">
         <button data-action="step" data-f="w" data-d="1">+1</button><button data-action="step" data-f="w" data-d="2.5">+2,5</button></div></div>
-      <div class="field"><label class="eyebrow" for="in-r">Powtórzenia</label>
+      <div class="field"><label class="eyebrow" for="in-r">${e.unit === 's' ? 'Czas (sekundy)' : 'Powtórzenia'}</label>
         <div class="stepper"><button data-action="step" data-f="r" data-d="-1">−1</button>
         <input id="in-r" inputmode="numeric" autocomplete="off" value="${draft.r}">
         <button data-action="step" data-f="r" data-d="1">+1</button></div></div>
@@ -541,7 +571,7 @@ function viewWorkout() {
   }
 
   const list = day.blocks.map((b) => {
-    const pair = b.ex.length > 1;
+    const pair = b.ex.length > 1 && !b.circuit;
     const inner = b.ex.map((e, k) => {
       const sets = a.sets[e.id] || [];
       const chips = Array.from({ length: Math.max(e.sets, sets.length) }, (_, i) => sets[i]
@@ -589,7 +619,10 @@ function viewPath() {
   const overdue = pending.filter((d) => d.dow < todayIdx + 1);
   let msg;
   if (!g.total) msg = 'Zrób pierwszy trening, żeby zacząć ciąg.';
-  else if (g.onBreak) msg = `Przerwa (${BREAK_TYPES[g.onBreak.type].toLowerCase()}) do ${fmtDate(g.onBreak.to)}. Ciąg jest zamrożony i nie przepadnie.`;
+  else if (g.vacNeed) {
+    const left = g.vacNeed - g.vacGot;
+    msg = `Wakacje${g.onBreak ? ' do ' + fmtDate(g.onBreak.to) : ''}. Minimum bez siłowni: ${Math.min(g.vacGot, g.vacNeed)} z ${g.vacNeed} w tym tygodniu. ${left > 0 ? `Zrób jeszcze ${left} do niedzieli, żeby utrzymać ciąg.` : 'Ciąg jest bezpieczny.'}`;
+  } else if (g.onBreak) msg = `Przerwa (${BREAK_TYPES[g.onBreak.type].toLowerCase()}) do ${fmtDate(g.onBreak.to)}. Ciąg jest zamrożony i nie przepadnie.`;
   else if (!pending.length) msg = g.done.size === DAYS.length ? 'Tydzień zaliczony w całości. Odpocznij do poniedziałku.' : 'Reszta tygodnia to przerwa. Ciąg jest bezpieczny.';
   else {
     msg = todays ? `Dziś ${todays.name}. Zrób go, a ciąg wzrośnie do ${g.streak + 1}.` : overdue.length ? '' : `Na dziś wszystko zrobione. Następny: ${pending[0].name}.`;
@@ -613,9 +646,16 @@ function viewPath() {
       return `<div class="node ${cls}" data-color="${d.color}" style="transform:translateX(${OFF[i]}px)">
         ${locked ? `<div class="hit">${inner}</div>` : `<button class="hit" data-action="node" data-i="${d.dow - 1}" aria-label="${d.name}${ok ? ', zrobione' : ''}">${inner}</button>`}</div>`;
     }).join('');
+    const need = locked ? vacNeed(nxt[0]) : g.vacNeed, got = locked ? 0 : g.vacGot;
+    const vacNodes = Array.from({ length: Math.max(need, got) }, (_, i) => {
+      const ok = i < got;
+      const inner = `<span class="disc">${ok ? ICON.check : 'MIN'}</span><span class="cap">Minimum bez siłowni ${i + 1}</span>`;
+      return `<div class="node ${ok ? 'done' : locked ? 'locked' : 'open'}" data-color="green" style="transform:translateX(${i % 2 ? 46 : -46}px)">
+        ${locked ? `<div class="hit">${inner}</div>` : `<button class="hit" data-action="vac-node">${inner}</button>`}</div>`;
+    }).join('');
     const full = !locked && g.done.size === DAYS.length;
     return `<div class="unit ${locked ? 'locked' : ''}"><div class="unit-head"><div><p class="eyebrow">Tydzień ${no}</p><b>${locked ? 'Następny tydzień' : `${g.done.size} z 5 treningów`}</b></div>${locked ? '' : `<span>${full ? '5/5' : 'w toku'}</span>`}</div>
-      ${nodes}<div class="node chest ${full ? 'done' : 'locked'}" style="transform:translateX(46px)"><div class="hit"><span class="disc">5/5</span><span class="cap">${full ? 'Pełny tydzień' : 'Nagroda za pełny tydzień'}</span></div></div></div>`;
+      ${nodes}${vacNodes}<div class="node chest ${full ? 'done' : 'locked'}" style="transform:translateX(46px)"><div class="hit"><span class="disc">5/5</span><span class="cap">${full ? 'Pełny tydzień' : 'Nagroda za pełny tydzień'}</span></div></div></div>`;
   };
 
   const badges = BADGES.map((b) => {
@@ -641,7 +681,7 @@ function viewBreak() {
       <button class="icon-btn" data-action="del-break" data-id="${b.id}" aria-label="Usuń przerwę">✕</button></div>`;
   }).join('');
   return `<div class="top"><button class="icon-btn" data-action="tab" data-tab="path" aria-label="Wróć">‹</button><h1>Przerwa</h1></div>
-    <div class="card stack"><p class="muted">W czasie przerwy opuszczone treningi nie zerują ciągu. Dni przerwy są oznaczone na ścieżce i w planie tygodnia.</p>
+    <div class="card stack"><p class="muted">W czasie przerwy opuszczone treningi nie zerują ciągu. Dni przerwy są oznaczone na ścieżce i w planie tygodnia. Na wakacjach obowiązuje minimum bez siłowni: 2 krótkie treningi w tygodniu.</p>
       <div class="seg">${Object.entries(BREAK_TYPES).map(([k, v]) => `<button data-action="break-type" data-t="${k}" class="${type === k ? 'on' : ''}">${v}</button>`).join('')}</div>
       <div><label class="eyebrow" for="break-from">Od</label><input class="set-input" type="date" id="break-from" value="${t}"></div>
       <div><label class="eyebrow" for="break-to">Do (włącznie)</label><input class="set-input" type="date" id="break-to" value="${isoDate(plus)}"></div>
@@ -677,7 +717,7 @@ function viewProgress() {
     <p class="muted small">${pulls.length ? `Ostatni trening: ${lastPull} powt. w najlepszej serii.` : 'Zapisz pierwszy trening Góra A, aby zobaczyć postęp.'}</p></div>`;
 
   const ready = [];
-  const groups = DAYS.filter((d) => d.blocks).map((d) => {
+  const groups = [...DAYS, VAC].filter((d) => d.blocks && (d !== VAC || allEx(VAC).some((e) => history(e.id).length))).map((d) => {
     const rows = allEx(d).map((e) => {
       const pr = progression(e);
       if (pr && pr.ready) ready.push(e);
@@ -782,7 +822,10 @@ function viewSettings() {
     ${syncBox}
     <div class="card stack"><h2 style="font-size:18px;color:var(--text)">Dane</h2>
       <p class="muted small">Zapisanych treningów: ${state.sessions.length}</p>
-      <button class="btn ghost" data-action="export">Pobierz kopię (plik JSON)</button>
+      <button class="btn" data-action="export-csv">Pobierz historię treningów (CSV)</button>
+      <button class="btn ghost" data-action="copy-csv">Kopiuj historię do schowka</button>
+      <p class="muted small">Plik CSV otworzysz w Excelu lub Arkuszach Google: każda seria to osobny wiersz z datą, ćwiczeniem, obciążeniem i powtórzeniami.</p>
+      <button class="btn ghost" data-action="export">Pobierz pełną kopię (plik JSON)</button>
       <button class="btn ghost" data-action="import">Wczytaj kopię z pliku</button>
       <input type="file" id="import-file" accept="application/json,.json" hidden></div>
     <div class="card stack"><h2 style="font-size:18px;color:var(--text)">Reset danych</h2>
@@ -845,6 +888,30 @@ function tick() {
   }
 }
 setInterval(tick, 250);
+
+/* ---------- Eksport historii ---------- */
+function download(blob, name) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+// Jeden wiersz na serię; średniki i przecinek dziesiętny, żeby polski Excel otworzył plik bez importu.
+function historyCsv() {
+  const q = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+  const rows = [['Data', 'Trening', 'Ćwiczenie', 'Seria', 'Obciążenie (kg)', 'Powtórzenia', 'Czas treningu (min)', 'Rundy']];
+  for (const s of state.sessions.slice().sort((a, b) => a.start - b.start)) {
+    const day = dayById(s.dayId) || { name: s.dayId };
+    const mins = s.cardio ? s.cardio.min || '' : s.end > s.start ? Math.max(1, Math.round((s.end - s.start) / 60000)) : '';
+    if (s.cardio) { rows.push([s.date, day.name, '', '', '', '', mins, s.cardio.rounds || '']); continue; }
+    for (const [exId, sets] of Object.entries(s.sets || {})) {
+      const e = EX_BY_ID[exId] || { name: exId };
+      sets.forEach((x, i) => rows.push([s.date, day.name, e.name + (e.unit === 's' ? ' (sekundy)' : ''), i + 1, fmtNum(x.w), x.r, mins, '']));
+    }
+  }
+  return rows.map((r) => r.map(q).join(';')).join('\r\n');
+}
 
 /* ---------- Zdarzenia ---------- */
 function readDraftInputs() {
@@ -910,6 +977,12 @@ const actions = {
   'summary-done'() { ui.summary = null; go('path'); },
   node(el) { ui.sel = +el.dataset.i; go('plan'); },
   'open-break'() { go('break'); },
+  'vac-node'() {
+    const dates = weekDates(), t = (new Date().getDay() + 6) % 7;
+    const inVac = (i) => (breakOn(isoDate(dates[i])) || {}).type === 'wakacje';
+    ui.sel = inVac(t) ? t : dates.findIndex((_, i) => inVac(i));
+    go('plan');
+  },
   'break-type'(el) {
     const f = $('#break-from').value, t = $('#break-to').value;
     ui.breakType = el.dataset.t; render();
@@ -945,12 +1018,15 @@ const actions = {
     save(); render();
   },
   export() {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `gym-${today()}.json`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    download(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), `gym-${today()}.json`);
+  },
+  'export-csv'() {
+    if (!state.sessions.length) return toast('Brak treningów do pobrania');
+    download(new Blob(['\ufeff' + historyCsv()], { type: 'text/csv;charset=utf-8' }), `gym-historia-${today()}.csv`);
+  },
+  'copy-csv'() {
+    if (!state.sessions.length) return toast('Brak treningów do skopiowania');
+    Promise.resolve().then(() => navigator.clipboard.writeText(historyCsv())).then(() => toast('Skopiowano historię'), () => toast('Nie udało się skopiować'));
   },
   import() { $('#import-file').click(); },
   reset() {
