@@ -329,3 +329,12 @@ button.stat { font-weight: 800; font-size: 18px; min-height: 44px; }
 .node.paused .disc { background: var(--bg); color: var(--muted); border: 3px dashed var(--muted); box-shadow: none; }
 .node.paused .disc svg { width: 28px; height: 28px; }
 input[type="date"].set-input { margin-top: 6px; color-scheme: dark; }
+
+/* zasady planu: zwykły tekst pod planem, bez ramki, żeby nie wyglądały jak kolejny dzień */
+.tips { margin: 22px 4px 0; padding-top: 14px; border-top: 2px solid var(--line); }
+.tips details { margin-top: 4px; }
+.tips summary { color: var(--muted); font-weight: 700; font-size: 15px; min-height: 40px; display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; }
+.tips summary::-webkit-details-marker { display: none; }
+.tips summary::before { content: "+"; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; flex: none; }
+.tips details[open] summary::before { content: "−"; }
+.tips details p { color: var(--muted); font-size: 14px; margin: 0 0 8px 30px; }

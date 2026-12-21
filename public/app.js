@@ -468,12 +468,13 @@ function viewPlan() {
       <span class="stat" style="color:var(--gold)" aria-label="Treningi w tym tygodniu: ${wk} z 5">${ICON.bolt}${wk}/5</span>
       <button class="icon-btn" data-action="settings" aria-label="Ustawienia">⚙</button></div>
     ${resume}${itv}${onBreak ? `<button class="banner pause" data-action="open-break"><span>Przerwa: ${BREAK_TYPES[onBreak.type].toLowerCase()} do ${fmtDate(onBreak.to)}</span><span>Zmień ›</span></button>` : ''}<div class="week">${strip}</div>${body}
-    <details class="card"><summary>Superserie A → B</summary>
+    <div class="tips"><p class="eyebrow">Zasady planu</p>
+    <details><summary>Superserie A → B</summary>
       <p>Bez przerwy między ćwiczeniami A i B. Odpocznij po B. Powtórz parę tyle razy, ile jest serii. Solo odpoczywaj po każdej serii.</p></details>
-    <details class="card"><summary>Powrót i progresja</summary>
+    <details><summary>Powrót i progresja</summary>
       <p>Siła, tyg. 1–2: po 2 serie, z zapasem 3 powtórzeń. Potem stopniowo dojdź do serii z tabeli, zostawiając 1–2 powtórzenia w zapasie.</p>
       <p>Gdy osiągniesz górny zakres w każdej serii, dołóż mały ciężar.</p>
-      <p>Na drążku po 3 × 8 wydłużaj pierwszą serię do 12 powtórzeń.</p></details>`;
+      <p>Na drążku po 3 × 8 wydłużaj pierwszą serię do 12 powtórzeń.</p></details></div>`;
 }
 
 function planStrength(day, dates) {
