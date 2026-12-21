@@ -258,3 +258,67 @@ details.card p { margin-top: 10px; color: var(--muted); }
 #sheet[hidden] { display: none; }
 #sheet .box { width: 100%; max-width: 560px; background: var(--bg); border-top: 2px solid var(--line); border-radius: 22px 22px 0 0; padding: 22px 16px calc(env(safe-area-inset-bottom) + 18px); }
 #sheet p { font-size: 19px; font-weight: 800; margin-bottom: 16px; text-wrap: balance; }
+
+/* trzy zakładki */
+#tabs { gap: 6px; padding-left: 10px; padding-right: 10px; }
+#tabs button { font-size: 12px; gap: 6px; letter-spacing: .02em; }
+#tabs svg { width: 22px; height: 22px; }
+button.stat { font-weight: 800; font-size: 18px; min-height: 44px; }
+
+/* ciąg */
+.streak { border-color: var(--orange); background: color-mix(in srgb, var(--orange) 10%, var(--bg)); }
+.streak .flame { color: var(--orange); display: flex; }
+.streak .flame svg { width: 64px; height: 64px; }
+.streak .num { font-size: 48px; font-weight: 800; line-height: 1; color: var(--orange); font-variant-numeric: tabular-nums; }
+.streak.off { border-color: var(--line); background: none; }
+.streak.off .flame, .streak.off .num { color: var(--line); }
+
+/* ścieżka */
+.unit { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 26px; }
+.unit-head { align-self: stretch; display: flex; justify-content: space-between; align-items: center; background: var(--green); color: var(--ink); border-radius: 16px; padding: 12px 16px; box-shadow: 0 4px 0 var(--green-d); margin-bottom: 8px; }
+.unit-head .eyebrow { color: var(--ink); opacity: .7; }
+.unit-head b { font-size: 19px; font-weight: 800; }
+.unit-head span { font-weight: 800; text-transform: uppercase; font-size: 13px; border: 2px solid rgba(0,0,0,.25); border-radius: 10px; padding: 4px 8px; }
+.unit.locked .unit-head { background: var(--line); color: var(--muted); box-shadow: 0 4px 0 #2a363d; }
+.unit.locked .unit-head .eyebrow { color: var(--muted); }
+.node .hit { display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; }
+.node .disc {
+  width: 74px; height: 66px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 18px; text-transform: uppercase; color: var(--ink);
+  background: var(--acc); box-shadow: 0 8px 0 var(--acc-d);
+}
+.node .disc svg { width: 34px; height: 34px; }
+.node button.hit:active .disc { transform: translateY(6px); box-shadow: 0 2px 0 var(--acc-d); }
+.node .cap { font-size: 13px; font-weight: 800; color: var(--muted); }
+.node.open .disc { background: var(--bg); color: var(--acc); border: 3px solid var(--acc); box-shadow: 0 8px 0 var(--acc-d); }
+.node.locked .disc { background: var(--line); color: var(--muted); box-shadow: 0 8px 0 #2a363d; }
+.node.cur .disc { outline: 4px solid color-mix(in srgb, var(--acc) 35%, var(--bg)); outline-offset: 5px; }
+.node .bubble {
+  position: absolute; top: -34px; background: var(--bg); border: 2px solid var(--line); border-radius: 10px; padding: 3px 10px;
+  color: var(--acc); font-weight: 800; text-transform: uppercase; font-size: 13px; letter-spacing: .05em; animation: bob 1.4s ease-in-out infinite;
+}
+.node.cur { margin-top: 26px; }
+@keyframes bob { 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .node .bubble { animation: none; } }
+.node.chest .disc { border-radius: 16px; width: 70px; height: 58px; font-size: 16px; }
+.node.chest.done .disc { background: var(--gold); box-shadow: 0 8px 0 #cfa200; }
+.node.chest.done .cap { color: var(--gold); }
+
+/* odznaki */
+.badges { border-top: 2px solid var(--line); padding-top: 14px; margin-top: 14px; }
+.medals { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.medal {
+  width: 50px; height: 50px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums;
+  border: 3px dashed var(--line); color: var(--muted);
+}
+.medal.on { border: 0; background: var(--acc); color: var(--ink); box-shadow: 0 4px 0 var(--acc-d); margin-bottom: 4px; }
+
+/* postęp ćwiczenia */
+.prow .grow small { display: block; color: var(--muted); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.chip-up { display: inline-block; margin-top: 4px; background: var(--gold); color: var(--ink); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; border-radius: 8px; padding: 2px 8px; }
+.spark { width: 72px; height: 30px; flex: none; }
+.spark polyline { fill: none; stroke: var(--acc); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.spark circle { fill: var(--acc); }
+.list-row .date small { display: block; font-size: 12px; }
+.tile span + b { margin-top: 2px; font-size: 20px; }

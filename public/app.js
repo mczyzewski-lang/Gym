@@ -43,6 +43,7 @@ const repRange = (e) => (e.min === e.max ? e.min : e.min + '–' + e.max) + (e.p
 
 /* ---------- Stan i zapis ---------- */
 const USER = 'Marek';
+const RESET_CODE = '8810';
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} },
@@ -129,16 +130,82 @@ const ICON = {
 };
 const demo = (e, cls = '') => `<div class="demo ${cls}"><img src="img/${e.id}-0.jpg" alt=""><img src="img/${e.id}-1.jpg" alt="Jak wykonać: ${e.name}"></div>`;
 
-function streakWeeks() {
-  let n = 0;
-  const ref = new Date();
-  for (let i = 0; i < 520; i++) {
-    const w = weekDates(ref);
-    const has = state.sessions.some((s) => s.date >= isoDate(w[0]) && s.date <= isoDate(w[6]));
-    if (has) n++; else if (i > 0) break;
-    ref.setDate(ref.getDate() - 7);
+/* ---------- Ciąg, ścieżka, odznaki ---------- */
+const parseDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+// Ciąg liczy zaplanowane treningi zrobione bez opuszczenia. Trening można nadrobić do niedzieli.
+function game() {
+  const cur = weekDates();
+  const curKey = isoDate(cur[0]);
+  const byWeek = {};
+  for (const s of state.sessions) {
+    const k = isoDate(weekDates(parseDate(s.date))[0]);
+    (byWeek[k] = byWeek[k] || new Set()).add(s.dayId);
   }
-  return n;
+  const keys = Object.keys(byWeek).sort();
+  let streak = 0, best = 0, perfect = 0, bestPerfect = 0, weekNo = 1;
+  if (keys.length && keys[0] <= curKey) {
+    weekNo = 0;
+    for (const d = parseDate(keys[0]); ; d.setDate(d.getDate() + 7)) {
+      const k = isoDate(d), done = byWeek[k] || new Set(), isCur = k >= curKey;
+      weekNo++;
+      for (const day of DAYS) {
+        if (done.has(day.id)) best = Math.max(best, ++streak);
+        else if (!isCur) streak = 0;
+      }
+      if (DAYS.every((day) => done.has(day.id))) bestPerfect = Math.max(bestPerfect, ++perfect);
+      else if (!isCur) perfect = 0;
+      if (isCur) break;
+    }
+  }
+  const pull = Math.max(0, ...history(GOAL_EX).flatMap((h) => h.sets.filter((x) => !x.w).map((x) => x.r)));
+  return { streak, best, perfect, bestPerfect, weekNo, total: state.sessions.length, pull, done: byWeek[curKey] || new Set() };
+}
+const BADGES = [
+  { key: 'best', title: 'Treningi z rzędu', levels: [3, 5, 10, 20, 30, 50], color: 'orange', name: (n) => `${n} treningów z rzędu` },
+  { key: 'bestPerfect', title: 'Pełne tygodnie z rzędu', levels: [1, 2, 4, 8, 12], color: 'teal', name: (n) => (n === 1 ? 'Pełny tydzień 5/5' : `${n} pełne tygodnie z rzędu`) },
+  { key: 'total', title: 'Wszystkie treningi', levels: [1, 10, 25, 50, 100], color: 'blue', name: (n) => (n === 1 ? 'Pierwszy trening' : `${n} treningów`) },
+  { key: 'pull', title: 'Podciągnięcia w jednej serii', levels: [6, 8, 10, 12], color: 'green', name: (n) => `${n} podciągnięć w serii` },
+];
+const earnedBadges = (g = game()) => BADGES.flatMap((b) => b.levels.filter((n) => g[b.key] >= n).map((n) => b.name(n)));
+
+/* ---------- Progresja ćwiczenia ---------- */
+function progression(e) {
+  const h = history(e.id);
+  if (!h.length) return null;
+  const last = h[h.length - 1].sets;
+  const b = bestSet(last), b0 = bestSet(h[0].sets);
+  const weighted = h.some((x) => x.sets.some((y) => y.w > 0));
+  const topW = Math.max(...last.map((x) => x.w));
+  const work = last.filter((x) => x.w === topW).slice(0, e.sets);
+  const reps = work.reduce((n, x) => n + Math.min(x.r, e.max), 0), goal = e.sets * e.max;
+  const ready = work.length >= e.sets && work.every((x) => x.r >= e.max);
+  let change = '';
+  if (h.length > 1) {
+    if (weighted && b0.w > 0) {
+      const pct = Math.round((score(b) / score(b0) - 1) * 100);
+      change = pct === 0 ? 'bez zmian od startu' : `${pct > 0 ? '▲ +' : '▼ −'}${Math.abs(pct)}% od startu`;
+    } else {
+      const d = b.r - b0.r;
+      change = d === 0 ? 'bez zmian od startu' : `${d > 0 ? '▲ +' : '▼ −'}${Math.abs(d)} powt. od startu`;
+    }
+  }
+  const at = topW ? ` przy ${fmtNum(topW)} kg` : '';
+  let next;
+  if (ready && e.id === GOAL_EX) next = `Masz ${e.sets} × ${e.max}. Teraz wydłużaj pierwszą serię do ${GOAL_REPS}.`;
+  else if (ready && e.min === e.max) next = 'Cel osiągnięty. Pilnuj techniki.';
+  else if (ready) next = `Górny zakres w każdej serii${at}. Następnym razem dołóż mały ciężar.`;
+  else next = `Cel: ${e.sets} × ${e.max}${at}. Masz ${reps} z ${goal} powtórzeń.`;
+  let rec = h[0];
+  for (const x of h) if (score(bestSet(x.sets)) > score(bestSet(rec.sets))) rec = x;
+  const trend = h.map((x) => { const t = bestSet(x.sets); return weighted ? score(t) : t.r; });
+  return { h, b, b0, weighted, reps, goal, ready, change, next, rec, trend };
+}
+function spark(vals) {
+  const v = vals.slice(-8), W = 72, H = 30, P = 5;
+  const lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
+  const x = (i) => (v.length === 1 ? W - P : P + (i * (W - 2 * P)) / (v.length - 1));
+  const y = (n) => (hi === lo ? H / 2 : H - P - ((n - lo) / span) * (H - 2 * P));
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true">${v.length > 1 ? `<polyline points="${v.map((n, i) => `${x(i)},${y(n)}`).join(' ')}"/>` : ''}<circle cx="${x(v.length - 1)}" cy="${y(v[v.length - 1])}" r="4"/></svg>`;
 }
 
 /* ---------- Dźwięk, wibracja, ekran ---------- */
@@ -272,8 +339,11 @@ async function finishWorkout() {
       const before = history(e.id), mine = a.sets[e.id];
       return mine.length && before.length && score(bestSet(mine)) > Math.max(...before.map((h) => score(bestSet(h.sets))));
     }).length;
+    const had = earnedBadges();
     state.sessions.push(sess);
+    const g = game();
     ui.summary = {
+      streak: g.streak, badges: earnedBadges(g).filter((x) => !had.includes(x)),
       dayId: a.dayId, sets: done, records,
       min: Math.max(1, Math.round((sess.end - sess.start) / 60000)),
       kg: Math.round(Object.values(a.sets).flat().reduce((n, x) => n + x.w * x.r, 0)),
@@ -308,13 +378,13 @@ function itvNow(it) {
 function logCardio(dayId, cardio) {
   state.sessions.push({ id: Date.now().toString(36), dayId, date: today(), start: Date.now(), end: Date.now(), cardio });
   save();
-  toast('Zapisane');
+  toast(`Zapisane · ${game().streak} z rzędu`);
 }
 
 /* ---------- Nawigacja i render ---------- */
 function go(view) {
   ui.view = view;
-  if (view === 'plan' || view === 'progress') ui.tab = view;
+  if (view === 'plan' || view === 'path' || view === 'progress') ui.tab = view;
   ui.tip = null;
   render();
   window.scrollTo(0, 0);
@@ -324,7 +394,7 @@ function render() {
   document.body.classList.toggle('fullscreen', full);
   keepAwake(ui.view === 'workout' || ui.view === 'interval');
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === ui.tab));
-  const views = { plan: viewPlan, workout: viewWorkout, interval: viewInterval, progress: viewProgress, exercise: viewExercise, settings: viewSettings, summary: viewSummary };
+  const views = { plan: viewPlan, workout: viewWorkout, interval: viewInterval, progress: viewProgress, exercise: viewExercise, settings: viewSettings, summary: viewSummary, path: viewPath };
   $('#view').innerHTML = views[ui.view]();
   tick();
 }
@@ -359,11 +429,11 @@ function viewPlan() {
   const resume = a ? `<button class="banner" data-color="${dayById(a.dayId).color}" data-action="resume"><span>Trening w toku: ${dayById(a.dayId).name}</span><span>Wróć ›</span></button>` : '';
   const itv = state.itv ? `<button class="banner" data-color="teal" data-action="open-interval"><span>Interwały w toku</span><span>Wróć ›</span></button>` : '';
 
-  const streak = streakWeeks();
+  const streak = game().streak;
   const wk = new Set(state.sessions.filter((s) => s.date >= isoDate(dates[0]) && s.date <= isoDate(dates[6])).map((s) => s.dayId)).size;
   const todays = DAYS.find((d) => d.dow === todayIdx + 1);
   return `<div class="top"><div class="hello"><p>Cześć, ${USER}!</p><h1>${todays ? 'Dziś: ' + todays.name : 'Dziś wolne'}</h1></div>
-      <span class="stat fire ${streak ? '' : 'off'}" aria-label="Tygodnie z treningiem z rzędu: ${streak}">${ICON.fire}${streak}</span>
+      <button class="stat fire ${streak ? '' : 'off'}" data-action="tab" data-tab="path" aria-label="Treningi z rzędu: ${streak}. Otwórz ścieżkę">${ICON.fire}${streak}</button>
       <span class="stat" style="color:var(--gold)" aria-label="Treningi w tym tygodniu: ${wk} z 5">${ICON.bolt}${wk}/5</span>
       <button class="icon-btn" data-action="settings" aria-label="Ustawienia">⚙</button></div>
     ${resume}${itv}<div class="week">${strip}</div>${body}
@@ -447,7 +517,8 @@ function viewWorkout() {
       <div class="row">${t.letter ? `<span class="badge">${t.letter}</span>` : ''}<h2>${e.name}</h2></div>
       ${demo(e, 'compact')}
       <p class="setno">${t.editing ? 'Poprawka: seria' : 'Seria'} ${t.set + 1} z ${e.sets} · cel ${repRange(e)}</p>
-      <p class="muted small">${last ? `Ostatnio ${fmtDate(last.date)}: ${last.sets.map(fmtSetShort).join(' · ')}` : 'Pierwszy raz — zacznij ostrożnie.'}</p>
+      <p class="muted small">${last ? `Ostatnio ${fmtDate(last.date)}: ${last.sets.map(fmtSetShort).join(' · ')}` : 'Pierwszy raz. Zacznij ostrożnie.'}</p>
+      ${last ? `<p class="small" style="margin-top:4px;color:var(--gold)">${progression(e).next}</p>` : ''}
       <div class="field"><label class="eyebrow" for="in-w">${e.bw ? 'Dodatkowe obciążenie (kg)' : 'Obciążenie (kg)'}</label>
         <div class="stepper"><button data-action="step" data-f="w" data-d="-2.5">−2,5</button><button data-action="step" data-f="w" data-d="-1">−1</button>
         <input id="in-w" inputmode="decimal" autocomplete="off" value="${fmtNum(draft.w)}">
@@ -494,7 +565,55 @@ function viewSummary() {
     <h1>Świetna robota, ${USER}!</h1>
     <p class="muted" style="margin-top:6px">${day.name} zaliczone${m.records ? ` · nowe rekordy: ${m.records}` : ''}</p>
     <div class="tiles"><div class="tile"><b>${m.sets}</b><span>serii</span></div><div class="tile"><b>${m.min}</b><span>minut</span></div><div class="tile"><b>${fmtNum(m.kg)}</b><span>kg razem</span></div></div>
+    <p class="stat fire" style="justify-content:center;font-size:22px;margin-bottom:${m.badges.length ? 10 : 24}px">${ICON.fire}${m.streak} z rzędu</p>
+    ${m.badges.map((b) => `<p style="color:var(--gold);font-weight:800;margin-bottom:10px">Nowa odznaka: ${b}</p>`).join('')}
     <button class="btn" data-action="summary-done">Dalej</button></div>`;
+}
+
+function viewPath() {
+  const g = game();
+  const todayIdx = (new Date().getDay() + 6) % 7;
+  const pending = DAYS.filter((d) => !g.done.has(d.id));
+  const todays = pending.find((d) => d.dow === todayIdx + 1);
+  const overdue = pending.filter((d) => d.dow < todayIdx + 1);
+  let msg;
+  if (!g.total) msg = 'Zrób pierwszy trening, żeby zacząć ciąg.';
+  else if (!pending.length) msg = 'Tydzień zaliczony w całości. Odpocznij do poniedziałku.';
+  else {
+    msg = todays ? `Dziś ${todays.name}. Zrób go, a ciąg wzrośnie do ${g.streak + 1}.` : overdue.length ? '' : `Na dziś wszystko zrobione. Następny: ${pending[0].name}.`;
+    if (overdue.length) msg += ` Do nadrobienia do niedzieli: ${overdue.map((d) => d.name).join(', ')}. Inaczej ciąg wróci do zera.`;
+  }
+  const head = `<div class="card streak ${g.streak ? '' : 'off'}"><div class="row"><span class="flame">${ICON.fire}</span>
+      <div><div class="num">${g.streak}</div><p class="eyebrow">${g.streak === 1 ? 'trening z rzędu' : 'treningów z rzędu'}</p></div>
+      <div style="margin-left:auto;text-align:right"><p class="eyebrow">Rekord</p><b style="font-size:22px">${g.best}</b></div></div>
+    <p style="margin-top:10px">${msg.trim()}</p></div>`;
+
+  const OFF = [0, -46, -66, -46, 0];
+  const nextUp = todays || pending[0];
+  const unit = (no, locked) => {
+    const done = locked ? new Set() : g.done;
+    const nodes = DAYS.map((d, i) => {
+      const ok = done.has(d.id), cur = !locked && nextUp === d;
+      const cls = ok ? 'done' : locked ? 'locked' : cur ? 'cur' : 'open';
+      const inner = `${cur ? '<span class="bubble">Start</span>' : ''}<span class="disc">${ok ? ICON.check : DOW[d.dow - 1]}</span><span class="cap">${d.name}</span>`;
+      return `<div class="node ${cls}" data-color="${d.color}" style="transform:translateX(${OFF[i]}px)">
+        ${locked ? `<div class="hit">${inner}</div>` : `<button class="hit" data-action="node" data-i="${d.dow - 1}" aria-label="${d.name}${ok ? ', zrobione' : ''}">${inner}</button>`}</div>`;
+    }).join('');
+    const full = !locked && !pending.length;
+    return `<div class="unit ${locked ? 'locked' : ''}"><div class="unit-head"><div><p class="eyebrow">Tydzień ${no}</p><b>${locked ? 'Następny tydzień' : `${g.done.size} z 5 treningów`}</b></div>${locked ? '' : `<span>${full ? '5/5' : 'w toku'}</span>`}</div>
+      ${nodes}<div class="node chest ${full ? 'done' : 'locked'}" style="transform:translateX(46px)"><div class="hit"><span class="disc">5/5</span><span class="cap">${full ? 'Pełny tydzień' : 'Nagroda za pełny tydzień'}</span></div></div></div>`;
+  };
+
+  const badges = BADGES.map((b) => {
+    const have = g[b.key], nxt = b.levels.find((n) => n > have);
+    return `<div class="badges" data-color="${b.color}"><div class="row spread"><b>${b.title}</b><span class="muted small">${nxt ? `masz ${have} · następna za ${nxt - have}` : 'komplet'}</span></div>
+      <div class="medals">${b.levels.map((n) => `<span class="medal ${have >= n ? 'on' : ''}" role="img" aria-label="${b.name(n)}${have >= n ? ', zdobyta' : ', do zdobycia'}">${n}</span>`).join('')}</div></div>`;
+  }).join('');
+  const count = earnedBadges(g).length, all = BADGES.reduce((n, b) => n + b.levels.length, 0);
+
+  return `<div class="top"><div class="hello"><p>${USER}</p><h1>Ścieżka</h1></div><button class="icon-btn" data-action="settings" aria-label="Ustawienia">⚙</button></div>
+    ${head}${unit(g.weekNo, false)}${unit(g.weekNo + 1, true)}
+    <div class="card"><div class="row spread"><h2 style="font-size:20px;color:var(--text)">Odznaki</h2><span class="stat" style="color:var(--gold)">${count}/${all}</span></div>${badges}</div>`;
 }
 
 function viewInterval() {
@@ -524,25 +643,21 @@ function viewProgress() {
     <div class="bar"><i style="width:${Math.min(100, (best / GOAL_REPS) * 100)}%"></i></div>
     <p class="muted small">${pulls.length ? `Ostatni trening: ${lastPull} powt. w najlepszej serii.` : 'Zapisz pierwszy trening Góra A, aby zobaczyć postęp.'}</p></div>`;
 
+  const ready = [];
   const groups = DAYS.filter((d) => d.blocks).map((d) => {
     const rows = allEx(d).map((e) => {
-      const h = history(e.id);
-      let val = '<span class="muted" style="font-weight:500">—</span>';
-      if (h.length) {
-        const b = bestSet(h[h.length - 1].sets);
-        let delta = '';
-        if (h.length > 1) {
-          const p = bestSet(h[h.length - 2].sets);
-          if (b.w !== p.w) delta = `${b.w > p.w ? '▲ +' : '▼ −'}${fmtNum(Math.abs(b.w - p.w))} kg`;
-          else if (b.r !== p.r) delta = `${b.r > p.r ? '▲ +' : '▼ −'}${Math.abs(b.r - p.r)} powt.`;
-          else delta = 'bez zmian';
-        }
-        val = `${fmtSet(b, e)}<small>${delta || fmtDate(h[h.length - 1].date)}</small>`;
-      }
-      return `<button class="list-row" data-action="open-ex" data-ex="${e.id}"><span class="grow">${e.name}</span><span class="val">${val}</span><span class="chev">›</span></button>`;
+      const pr = progression(e);
+      if (pr && pr.ready) ready.push(e);
+      const sub = pr ? `${fmtSet(pr.b, e)}${pr.change ? ' · ' + pr.change : ''}` : 'Brak zapisów';
+      return `<button class="list-row prow" data-action="open-ex" data-ex="${e.id}">
+        <span class="grow">${e.name}<small>${sub}</small>${pr && pr.ready ? '<span class="chip-up">▲ Dołóż ciężar</span>' : ''}</span>
+        ${pr ? spark(pr.trend) : ''}<span class="chev">›</span></button>`;
     }).join('');
     return `<div class="card" data-color="${d.color}"><h2 style="font-size:18px;margin-bottom:4px">${d.name}</h2>${rows}</div>`;
   }).join('');
+  const readyCard = ready.length ? `<div class="card tint" style="--acc:var(--gold)"><p class="eyebrow" style="color:var(--gold)">Gotowe na większy ciężar</p>
+    <p class="muted small" style="margin:4px 0 6px">Ostatnio górny zakres powtórzeń w każdej serii.</p>
+    ${ready.map((e) => `<button class="list-row" data-action="open-ex" data-ex="${e.id}"><span class="grow">${e.name}</span><span class="chev">›</span></button>`).join('')}</div>` : '';
 
   const sess = state.sessions.slice().sort((a, b) => b.start - a.start);
   const shown = ui.histAll ? sess : sess.slice(0, 8);
@@ -555,14 +670,11 @@ function viewProgress() {
       <button class="icon-btn" data-action="del-session" data-id="${s.id}" aria-label="Usuń trening">✕</button></div>`;
   }).join('');
 
-  const streak = streakWeeks();
   return `<div class="top"><div class="hello"><p>${USER}</p><h1>Postępy</h1></div>
-      <span class="stat fire ${streak ? '' : 'off'}" aria-label="Tygodnie z treningiem z rzędu: ${streak}">${ICON.fire}${streak}</span>
       <button class="icon-btn" data-action="settings" aria-label="Ustawienia">⚙</button></div>
     ${goal}
     <div class="tiles"><div class="tile"><b>${week}/5</b><span>ten tydzień</span></div><div class="tile"><b>${month}</b><span>ostatnie 30 dni</span></div><div class="tile"><b>${state.sessions.length}</b><span>razem</span></div></div>
-    <p class="muted small" style="margin:-4px 0 14px">Seria: ${streak} ${streak === 1 ? 'tydzień' : 'tyg.'} z treningiem z rzędu.</p>
-    ${groups}
+    ${readyCard}${groups}
     <div class="card"><h2 style="font-size:18px;color:var(--text);margin-bottom:4px">Historia</h2>${hist || '<p class="muted">Jeszcze nic tu nie ma.</p>'}
     ${sess.length > 8 && !ui.histAll ? '<button class="btn ghost" data-action="hist-all" style="margin-top:8px">Pokaż wszystko</button>' : ''}</div>`;
 }
@@ -578,12 +690,26 @@ function viewExercise() {
   const title = weighted ? 'Szacowany maks na 1 powtórzenie (kg)' : 'Najlepsza seria (powtórzenia)';
   const sel = ui.tip != null ? pts[ui.tip] : pts[pts.length - 1];
   const tip = sel ? `<b>${fmtDate(sel.date)}</b> · ${weighted ? fmtNum(sel.v) + ' kg · ' : ''}najlepsza seria ${fmtSet(sel.b, e)}` : '';
-  const table = h.slice().reverse().map((x) => `<div class="list-row"><span class="date">${fmtDate(x.date)}.${x.date.slice(2, 4)}</span>
-    <span class="sets">${x.sets.map(fmtSetShort).join(' · ')}</span></div>`).join('');
+  const mark = (i) => {
+    if (i === 0) return '';
+    const d = score(bestSet(h[i].sets)) - score(bestSet(h[i - 1].sets));
+    return d > 0 ? '<span style="color:var(--green)">▲ lepiej</span>' : d < 0 ? '<span style="color:var(--danger)">▼ słabiej</span>' : '<span class="muted">= bez zmian</span>';
+  };
+  const table = h.map((x, i) => `<div class="list-row"><span class="date">${fmtDate(x.date)}.${x.date.slice(2, 4)}<small>${mark(i)}</small></span>
+    <span class="sets">${x.sets.map(fmtSetShort).join(' · ')}</span></div>`).reverse().join('');
+  const pr = progression(e);
+  const stats = pr ? `<div class="tiles"><div class="tile"><span>Start</span><b>${fmtSetShort(pr.b0)}</b></div>
+      <div class="tile"><span>Teraz</span><b>${fmtSetShort(pr.b)}</b></div>
+      <div class="tile"><span>Rekord ${fmtDate(pr.rec.date)}</span><b>${fmtSetShort(bestSet(pr.rec.sets))}</b></div></div>
+    <div class="card ${pr.ready ? 'tint' : ''}" ${pr.ready ? 'style="--acc:var(--gold)"' : ''}><p class="eyebrow">${pr.ready ? 'Czas na progres' : 'Następny krok'}</p>
+      <p style="margin-top:4px;font-weight:800">${pr.next}</p>
+      <div class="goal"><div class="bar"><i style="width:${Math.min(100, (pr.reps / pr.goal) * 100)}%"></i></div></div>
+      <p class="muted small">${pr.change ? pr.change.replace(/^./, (c) => c.toUpperCase()) + ' · ' : ''}${h.length} ${h.length === 1 ? 'trening' : h.length < 5 ? 'treningi' : 'treningów'} z tym ćwiczeniem</p></div>` : '';
   return `<div data-color="${e.day.color}">
     <div class="top"><button class="icon-btn" data-action="tab" data-tab="${ui.tab}" aria-label="Wróć">‹</button><h1>${e.name}</h1></div>
     ${demo(e)}
     <p class="muted small" style="margin:8px 0 14px">${e.day.name} · ${target(e)}${e.note ? ' · ' + e.note : ''}</p>
+    ${stats}
     <div class="card"><p class="eyebrow">${title}</p>
       ${pts.length ? chart(pts, ui.tip != null ? ui.tip : pts.length - 1) + `<p class="tip">${tip}</p>` : '<p class="muted" style="margin-top:8px">Brak zapisów. Wykres pojawi się po pierwszym treningu.</p>'}</div>
     <div class="card"><p class="eyebrow">Treningi (kg × powt.)</p>${table || '<p class="muted">—</p>'}</div></div>`;
@@ -625,7 +751,11 @@ function viewSettings() {
       <p class="muted small">Zapisanych treningów: ${state.sessions.length}</p>
       <button class="btn ghost" data-action="export">Pobierz kopię (plik JSON)</button>
       <button class="btn ghost" data-action="import">Wczytaj kopię z pliku</button>
-      <input type="file" id="import-file" accept="application/json,.json" hidden></div>`;
+      <input type="file" id="import-file" accept="application/json,.json" hidden></div>
+    <div class="card stack"><h2 style="font-size:18px;color:var(--text)">Reset danych</h2>
+      <p class="muted small">Usuwa wszystkie treningi, ciąg i odznaki. Wpisz kod, aby potwierdzić.</p>
+      <input class="set-input" id="reset-code" inputmode="numeric" autocomplete="off" placeholder="Kod">
+      <button class="btn danger solid" data-action="reset">Zresetuj dane</button></div>`;
 }
 
 /* ---------- Odświeżanie zegarów ---------- */
@@ -744,7 +874,8 @@ const actions = {
     save(); render();
   },
   async 'itv-stop'() { if (await ask('Przerwać interwały? Nie zostaną zapisane.', 'Przerwij', true)) { state.itv = null; save(); go('plan'); } },
-  'summary-done'() { ui.summary = null; go('progress'); },
+  'summary-done'() { ui.summary = null; go('path'); },
+  node(el) { ui.sel = +el.dataset.i; go('plan'); },
   'log-intervals'() { logCardio('interwaly', { rounds: ui.rounds }); render(); },
   'log-cardio'() { logCardio('cardio', { min: Math.round(parseNum($('#cardio-min').value)) || 50 }); render(); },
   'open-ex'(el) { ui.exId = el.dataset.ex; go('exercise'); },
@@ -764,6 +895,12 @@ const actions = {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   },
   import() { $('#import-file').click(); },
+  reset() {
+    if ($('#reset-code').value.trim() !== RESET_CODE) return toast('Błędny kod');
+    state = { v: 1, sessions: [], active: null, itv: null, updatedAt: 0 };
+    draft = null; ui.summary = null;
+    save(); toast('Dane zresetowane'); go('plan');
+  },
   'save-token'() {
     store.set(TOKEN_KEY, $('#token').value.trim());
     syncNow(true).then(render);

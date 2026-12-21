@@ -1,5 +1,5 @@
 // Offline: najpierw pamięć podręczna, w tle pobierana jest świeża wersja.
-const CACHE = 'gym-v2';
+const CACHE = 'gym-v3';
 const EX = 'pullup-over incline-db seated-row ohp-machine lateral-db incline-curl triceps-rope pullup-neutral bench chest-row dips hammer-curl reverse-fly triceps-oh lateral-cable leg-press hip-thrust leg-curl calf-raise leg-ext dead-bug cable-crunch'.split(' ');
 const ASSETS = ['./', 'styles.css', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'fonts/nunito-latin-wght-normal.woff2', 'fonts/nunito-latin-ext-wght-normal.woff2',
