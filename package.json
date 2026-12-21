@@ -1,0 +1,8 @@
+{
+  "name": "gym",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dziennik treningowy (PWA)",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

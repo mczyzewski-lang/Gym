@@ -1,0 +1,34 @@
+# Gym — dziennik treningowy
+
+Aplikacja na telefon (PWA) do prowadzenia treningu i śledzenia postępów. Plan: Góra A, Interwały, Góra B, Cardio, Nogi i brzuch.
+
+- **Trening** — plan tygodnia, tryb serii (obciążenie, powtórzenia, automatyczna przerwa, superserie A → B), stoper interwałów.
+- **Postępy** — cel 12 podciągnięć, wyniki i wykres każdego ćwiczenia, historia treningów.
+
+Działa offline. Dane zapisują się w telefonie; opcjonalnie kopia na serwerze.
+
+## Uruchomienie lokalnie
+
+```
+npm start
+```
+
+Potem otwórz http://localhost:3000. Brak zależności, wystarczy Node 18+.
+
+## Railway
+
+1. New Project → Deploy from GitHub repo → to repozytorium. Railway sam wykryje Node i uruchomi `npm start`.
+2. Settings → Networking → Generate Domain.
+3. Otwórz adres w telefonie i dodaj do ekranu początkowego (iPhone: Safari → Udostępnij → „Do ekranu początkowego”; Android: Chrome → „Zainstaluj aplikację”).
+
+### Kopia danych na serwerze (opcjonalnie)
+
+1. Dodaj do usługi Volume (np. zamontowany w `/data`).
+2. Ustaw zmienną `APP_TOKEN` na własne hasło.
+3. W aplikacji: ⚙ → Kopia na serwerze → wpisz to samo hasło.
+
+Bez `APP_TOKEN` aplikacja działa tylko lokalnie. Kopię do pliku można pobrać w ⚙ → Dane.
+
+## Zmiana planu
+
+Plan jest na początku pliku `public/app.js` (tablica `DAYS`). Po zmianie plików podnieś numer wersji `CACHE` w `public/sw.js`.
