@@ -3,24 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b161f">
+<meta name="theme-color" content="#131f24">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gym">
-<title>Gym</title>
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="icon" href="/icon-192.png">
-<link rel="stylesheet" href="/styles.css">
+<title>Gym Marka</title>
+<meta name="claude:search" content="Dziennik treningowy Marka na telefon. Pokazuje plan tygodnia: Góra A, Interwały, Góra B, Cardio, Nogi i brzuch, ze zdjęciami ćwiczeń. Prowadzi przez serie z obciążeniem, powtórzeniami i odliczaniem przerwy, a w zakładce Postępy pokazuje wykresy i historię. Ciemny wygląd z grubymi, kolorowymi przyciskami; workout tracker, gym log.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <main id="view"></main>
 <nav id="tabs">
-  <button data-action="tab" data-tab="plan">Trening</button>
-  <button data-action="tab" data-tab="progress">Postępy</button>
+  <button data-action="tab" data-tab="plan"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9h2v6H3zm3-3h3v12H6zm9 0h3v12h-3zm4 3h2v6h-2zM9 11h6v2H9z"/></svg>Trening</button>
+  <button data-action="tab" data-tab="progress"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 13h4v7H4zm6-9h4v16h-4zm6 5h4v11h-4z"/></svg>Postępy</button>
 </nav>
 <div id="toast" role="status"></div>
-<script src="/app.js"></script>
+<div id="sheet" hidden></div>
+<script src="app.js"></script>
 </body>
 </html>

@@ -18,12 +18,12 @@ const DAYS = [
     { rest: 120, restLabel: '2 min', ex: [E('chest-row', 'Wiosłowanie z podparciem klatki', 3, 8, 12)] },
     { rest: 120, restLabel: '2 min', ex: [E('dips', 'Dipy na poręczach', 2, 8, 12, { bw: true }), E('hammer-curl', 'Uginanie młotkowe z hantlami', 2, 10, 15)] },
     { rest: 90, restLabel: '90 s', ex: [E('reverse-fly', 'Odwrotne rozpiętki na maszynie', 3, 12, 20), E('triceps-oh', 'Triceps nad głową na wyciągu', 3, 10, 15)] },
-    { rest: 75, restLabel: '75 s', ex: [E('lateral-cable', 'Wznosy bokiem na lince (na stronę)', 3, 12, 20)] },
+    { rest: 75, restLabel: '75 s', ex: [E('lateral-cable', 'Wznosy bokiem na lince (na stronę)', 3, 12, 20, { note: 'zdjęcie pokazuje wersję oburącz, Ty rób jedną ręką' })] },
   ] },
   { id: 'cardio', dow: 4, name: 'Cardio', type: 'cardio', color: 'teal', meta: '50 min' },
   { id: 'nogi', dow: 5, name: 'Nogi i brzuch', type: 'strength', color: 'blue', blocks: [
     { rest: 150, restLabel: '2–3 min', ex: [E('leg-press', 'Wypychanie na suwnicy', 4, 8, 12)] },
-    { rest: 120, restLabel: '2 min', ex: [E('hip-thrust', 'Hip thrust na maszynie', 3, 8, 12)] },
+    { rest: 120, restLabel: '2 min', ex: [E('hip-thrust', 'Hip thrust na maszynie', 3, 8, 12, { note: 'zdjęcie pokazuje wersję ze sztangą' })] },
     { rest: 90, restLabel: '90 s', ex: [E('leg-curl', 'Uginanie nóg siedząc', 4, 10, 15), E('calf-raise', 'Wspięcia na palce stojąc', 4, 12, 20)] },
     { rest: 90, restLabel: '90 s', ex: [E('leg-ext', 'Prostowanie nóg na maszynie', 3, 10, 15), E('dead-bug', 'Dead bug na plecach', 3, 10, 10, { bw: true, per: ' / str.' })] },
     { rest: 75, restLabel: '75 s', ex: [E('cable-crunch', 'Spięcia brzucha na wyciągu', 3, 10, 15)] },
@@ -42,6 +42,11 @@ const target = (e) => `${e.sets} × ${e.min === e.max ? e.min : e.min + '–' + 
 const repRange = (e) => (e.min === e.max ? e.min : e.min + '–' + e.max) + (e.per || '') + ' powt.';
 
 /* ---------- Stan i zapis ---------- */
+const USER = 'Marek';
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
 const KEY = 'gym.v1';
 const TOKEN_KEY = 'gym.token';
 let state = loadState();
@@ -50,14 +55,14 @@ let draft = null; // { key, w, r } — wartości wpisywane dla bieżącej serii
 
 function loadState() {
   try {
-    const s = JSON.parse(localStorage.getItem(KEY));
+    const s = JSON.parse(store.get(KEY));
     if (s && Array.isArray(s.sessions)) return s;
   } catch {}
   return { v: 1, sessions: [], active: null, itv: null, updatedAt: 0 };
 }
 function save() {
   state.updatedAt = Date.now();
-  localStorage.setItem(KEY, JSON.stringify(state));
+  store.set(KEY, JSON.stringify(state));
   scheduleSync();
 }
 
@@ -100,6 +105,40 @@ function toast(msg) {
   t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function ask(msg, yes = 'Tak', danger = false) {
+  return new Promise((resolve) => {
+    const sh = $('#sheet');
+    sh.innerHTML = `<div class="box" role="dialog" aria-modal="true"><p>${esc(msg)}</p><div class="stack">
+      <button class="btn ${danger ? 'danger solid' : ''}" data-ans="1">${esc(yes)}</button><button class="btn ghost" data-ans="">Anuluj</button></div></div>`;
+    sh.hidden = false;
+    sh.onclick = (ev) => {
+      const b = ev.target.closest('[data-ans]');
+      if (!b && ev.target !== sh) return;
+      sh.hidden = true;
+      resolve(!!(b && b.dataset.ans));
+    };
+  });
+}
+
+const ICON = {
+  fire: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5 5.5 6 5.5 11.5a5.500 5.500 0 0 1-11 0c0-1.800.700-3.300 1.700-4.500.300 1.500 1 2.300 1.900 2.700C9.800 8.500 10.500 4.500 12 2z"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.500 2 5 13.500h5.500L9.500 22 19 10h-5.800z"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>',
+};
+const demo = (e, cls = '') => `<div class="demo ${cls}"><img src="img/${e.id}-0.jpg" alt=""><img src="img/${e.id}-1.jpg" alt="Jak wykonać: ${e.name}"></div>`;
+
+function streakWeeks() {
+  let n = 0;
+  const ref = new Date();
+  for (let i = 0; i < 520; i++) {
+    const w = weekDates(ref);
+    const has = state.sessions.some((s) => s.date >= isoDate(w[0]) && s.date <= isoDate(w[6]));
+    if (has) n++; else if (i > 0) break;
+    ref.setDate(ref.getDate() - 7);
+  }
+  return n;
 }
 
 /* ---------- Dźwięk, wibracja, ekran ---------- */
@@ -161,8 +200,8 @@ function nextOpen(a, st, from) {
   }
   return -1;
 }
-function startWorkout(dayId) {
-  if (state.active && !confirm('Masz niedokończony trening. Zacząć nowy i porzucić tamten?')) return;
+async function startWorkout(dayId) {
+  if (state.active && !(await ask('Masz niedokończony trening. Zacząć nowy i porzucić tamten?', 'Zacznij nowy', true))) return;
   const day = dayById(dayId);
   state.active = { id: Date.now().toString(36), dayId, date: today(), start: Date.now(), sets: {}, cur: 0, edit: null, restEnd: 0, restTotal: 0, restDone: false };
   allEx(day).forEach((e) => { state.active.sets[e.id] = []; });
@@ -219,22 +258,31 @@ function completeSet() {
   render();
   window.scrollTo(0, 0);
 }
-function finishWorkout() {
+async function finishWorkout() {
   const a = state.active;
   const day = dayById(a.dayId);
   const total = allEx(day).reduce((n, e) => n + e.sets, 0);
   const done = allEx(day).reduce((n, e) => n + doneCount(a, e.id), 0);
   if (done === 0) {
-    if (!confirm('Nie zapisano żadnej serii. Porzucić trening?')) return;
+    if (!(await ask('Nie zapisano żadnej serii. Porzucić trening?', 'Porzuć trening', true))) return;
   } else {
-    if (done < total && !confirm(`Zrobione ${done} z ${total} serii. Zakończyć trening?`)) return;
-    state.sessions.push({ id: a.id, dayId: a.dayId, date: a.date, start: a.start, end: Date.now(), sets: a.sets });
-    toast('Trening zapisany');
+    if (done < total && !(await ask(`Zrobione ${done} z ${total} serii. Zakończyć trening?`, 'Zakończ i zapisz'))) return;
+    const sess = { id: a.id, dayId: a.dayId, date: a.date, start: a.start, end: Date.now(), sets: a.sets };
+    const records = allEx(day).filter((e) => {
+      const before = history(e.id), mine = a.sets[e.id];
+      return mine.length && before.length && score(bestSet(mine)) > Math.max(...before.map((h) => score(bestSet(h.sets))));
+    }).length;
+    state.sessions.push(sess);
+    ui.summary = {
+      dayId: a.dayId, sets: done, records,
+      min: Math.max(1, Math.round((sess.end - sess.start) / 60000)),
+      kg: Math.round(Object.values(a.sets).flat().reduce((n, x) => n + x.w * x.r, 0)),
+    };
   }
   state.active = null;
   draft = null;
   save();
-  go('plan');
+  go(ui.summary ? 'summary' : 'plan');
 }
 
 /* ---------- Interwały ---------- */
@@ -272,11 +320,11 @@ function go(view) {
   window.scrollTo(0, 0);
 }
 function render() {
-  const full = ui.view === 'workout' || ui.view === 'interval';
+  const full = ui.view === 'workout' || ui.view === 'interval' || ui.view === 'summary';
   document.body.classList.toggle('fullscreen', full);
-  keepAwake(full);
+  keepAwake(ui.view === 'workout' || ui.view === 'interval');
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === ui.tab));
-  const views = { plan: viewPlan, workout: viewWorkout, interval: viewInterval, progress: viewProgress, exercise: viewExercise, settings: viewSettings };
+  const views = { plan: viewPlan, workout: viewWorkout, interval: viewInterval, progress: viewProgress, exercise: viewExercise, settings: viewSettings, summary: viewSummary };
   $('#view').innerHTML = views[ui.view]();
   tick();
 }
@@ -311,7 +359,13 @@ function viewPlan() {
   const resume = a ? `<button class="banner" data-color="${dayById(a.dayId).color}" data-action="resume"><span>Trening w toku: ${dayById(a.dayId).name}</span><span>Wróć ›</span></button>` : '';
   const itv = state.itv ? `<button class="banner" data-color="teal" data-action="open-interval"><span>Interwały w toku</span><span>Wróć ›</span></button>` : '';
 
-  return `<div class="top"><h1>Trening</h1><button class="icon-btn" data-action="settings" aria-label="Ustawienia">⚙</button></div>
+  const streak = streakWeeks();
+  const wk = new Set(state.sessions.filter((s) => s.date >= isoDate(dates[0]) && s.date <= isoDate(dates[6])).map((s) => s.dayId)).size;
+  const todays = DAYS.find((d) => d.dow === todayIdx + 1);
+  return `<div class="top"><div class="hello"><p>Cześć, ${USER}!</p><h1>${todays ? 'Dziś: ' + todays.name : 'Dziś wolne'}</h1></div>
+      <span class="stat fire ${streak ? '' : 'off'}" aria-label="Tygodnie z treningiem z rzędu: ${streak}">${ICON.fire}${streak}</span>
+      <span class="stat" style="color:var(--gold)" aria-label="Treningi w tym tygodniu: ${wk} z 5">${ICON.bolt}${wk}/5</span>
+      <button class="icon-btn" data-action="settings" aria-label="Ustawienia">⚙</button></div>
     ${resume}${itv}<div class="week">${strip}</div>${body}
     <details class="card"><summary>Superserie A → B</summary>
       <p>Bez przerwy między ćwiczeniami A i B. Odpocznij po B. Powtórz parę tyle razy, ile jest serii. Solo odpoczywaj po każdej serii.</p></details>
@@ -327,10 +381,10 @@ function planStrength(day, dates) {
     const inner = b.ex.map((e, k) => {
       const last = lastOf(e.id);
       const lastTxt = last ? `Ostatnio ${fmtDate(last.date)}: ${last.sets.map(fmtSetShort).join(' · ')}` : 'Brak zapisów';
-      return `<div class="ex">${pair ? `<span class="badge">${'AB'[k]}</span>` : '<span class="dot">•</span>'}
+      return `<button class="ex" data-action="open-ex" data-ex="${e.id}">
+        <span class="thumb-wrap"><img class="thumb" src="img/${e.id}-1.jpg" alt="" loading="lazy">${pair ? `<span class="badge">${'AB'[k]}</span>` : ''}</span>
         <span class="name">${e.name}<small>${lastTxt}</small></span>
-        <span class="target">${target(e)}</span>
-        <span class="rest">${!pair || k === 1 ? b.restLabel : ''}</span></div>`;
+        <span class="target">${target(e)}<small>${!pair || k === 1 ? 'przerwa ' + b.restLabel : 'bez przerwy'}</small></span></button>`;
     }).join('');
     return pair ? `<div class="pair">${inner}</div>` : inner;
   }).join('');
@@ -370,6 +424,8 @@ function viewWorkout() {
   if (!a) { ui.view = 'plan'; return viewPlan(); }
   const day = dayById(a.dayId);
   const t = currentTarget(a);
+  const totalSets = allEx(day).reduce((n, e) => n + e.sets, 0);
+  const doneSets = allEx(day).reduce((n, e) => n + Math.min(e.sets, doneCount(a, e.id)), 0);
 
   let rest = '';
   if (a.restEnd && t && !t.editing) {
@@ -389,6 +445,7 @@ function viewWorkout() {
     const last = lastOf(e.id);
     now = `<div class="card now">
       <div class="row">${t.letter ? `<span class="badge">${t.letter}</span>` : ''}<h2>${e.name}</h2></div>
+      ${demo(e, 'compact')}
       <p class="setno">${t.editing ? 'Poprawka: seria' : 'Seria'} ${t.set + 1} z ${e.sets} · cel ${repRange(e)}</p>
       <p class="muted small">${last ? `Ostatnio ${fmtDate(last.date)}: ${last.sets.map(fmtSetShort).join(' · ')}` : 'Pierwszy raz — zacznij ostrożnie.'}</p>
       <div class="field"><label class="eyebrow" for="in-w">${e.bw ? 'Dodatkowe obciążenie (kg)' : 'Obciążenie (kg)'}</label>
@@ -413,19 +470,31 @@ function viewWorkout() {
         : `<span class="todo">${i + 1}</span>`).join('');
       const cur = t && t.ex.id === e.id;
       return `<div class="ex ${cur ? 'cur' : ''}" data-action="jump" data-ex="${e.id}" role="button">
-        ${pair ? `<span class="badge">${'AB'[k]}</span>` : '<span class="dot">•</span>'}
+        <span class="thumb-wrap"><img class="thumb" src="img/${e.id}-1.jpg" alt="" loading="lazy">${pair ? `<span class="badge">${'AB'[k]}</span>` : ''}</span>
         <span class="name">${e.name}<div class="chips">${chips}</div></span></div>`;
     }).join('');
     return pair ? `<div class="pair">${inner}</div>` : inner;
   }).join('');
 
   return `<div data-color="${day.color}">
-    <div class="top"><button class="icon-btn" data-action="tab" data-tab="plan" aria-label="Wróć do planu">‹</button>
-      <h1>${day.name}</h1><span class="sub" id="elapsed"></span>
-      <button class="btn ghost slim" data-action="finish">Zakończ</button></div>
+    <div class="lesson-top"><button class="icon-btn flat" data-action="tab" data-tab="plan" aria-label="Wróć do planu, trening zostaje w toku">✕</button>
+      <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="${totalSets}" aria-valuenow="${doneSets}"><i style="width:${(doneSets / totalSets) * 100}%"></i></div>
+      <span class="sub" id="elapsed"></span></div>
     ${rest}${now}
-    <div class="card"><p class="eyebrow">Przebieg · dotknij ćwiczenia, aby je zrobić teraz</p><div class="prog" style="margin-top:8px">${list}</div></div>
+    <div class="card"><p class="eyebrow">${day.name} · ${doneSets} z ${totalSets} serii</p><p class="muted small">Dotknij ćwiczenia, aby zrobić je teraz. Dotknij serii, aby ją poprawić.</p><div class="prog">${list}</div></div>
+    ${t ? '<button class="btn ghost" data-action="finish">Zakończ trening</button>' : ''}
   </div>`;
+}
+
+function viewSummary() {
+  const m = ui.summary;
+  const day = dayById(m.dayId);
+  return `<div class="summary" data-color="${day.color}">
+    <div class="medal">${ICON.check}</div>
+    <h1>Świetna robota, ${USER}!</h1>
+    <p class="muted" style="margin-top:6px">${day.name} zaliczone${m.records ? ` · nowe rekordy: ${m.records}` : ''}</p>
+    <div class="tiles"><div class="tile"><b>${m.sets}</b><span>serii</span></div><div class="tile"><b>${m.min}</b><span>minut</span></div><div class="tile"><b>${fmtNum(m.kg)}</b><span>kg razem</span></div></div>
+    <button class="btn" data-action="summary-done">Dalej</button></div>`;
 }
 
 function viewInterval() {
@@ -486,9 +555,13 @@ function viewProgress() {
       <button class="icon-btn" data-action="del-session" data-id="${s.id}" aria-label="Usuń trening">✕</button></div>`;
   }).join('');
 
-  return `<div class="top"><h1>Postępy</h1><button class="icon-btn" data-action="settings" aria-label="Ustawienia">⚙</button></div>
+  const streak = streakWeeks();
+  return `<div class="top"><div class="hello"><p>${USER}</p><h1>Postępy</h1></div>
+      <span class="stat fire ${streak ? '' : 'off'}" aria-label="Tygodnie z treningiem z rzędu: ${streak}">${ICON.fire}${streak}</span>
+      <button class="icon-btn" data-action="settings" aria-label="Ustawienia">⚙</button></div>
     ${goal}
     <div class="tiles"><div class="tile"><b>${week}/5</b><span>ten tydzień</span></div><div class="tile"><b>${month}</b><span>ostatnie 30 dni</span></div><div class="tile"><b>${state.sessions.length}</b><span>razem</span></div></div>
+    <p class="muted small" style="margin:-4px 0 14px">Seria: ${streak} ${streak === 1 ? 'tydzień' : 'tyg.'} z treningiem z rzędu.</p>
     ${groups}
     <div class="card"><h2 style="font-size:18px;color:var(--text);margin-bottom:4px">Historia</h2>${hist || '<p class="muted">Jeszcze nic tu nie ma.</p>'}
     ${sess.length > 8 && !ui.histAll ? '<button class="btn ghost" data-action="hist-all" style="margin-top:8px">Pokaż wszystko</button>' : ''}</div>`;
@@ -505,14 +578,15 @@ function viewExercise() {
   const title = weighted ? 'Szacowany maks na 1 powtórzenie (kg)' : 'Najlepsza seria (powtórzenia)';
   const sel = ui.tip != null ? pts[ui.tip] : pts[pts.length - 1];
   const tip = sel ? `<b>${fmtDate(sel.date)}</b> · ${weighted ? fmtNum(sel.v) + ' kg · ' : ''}najlepsza seria ${fmtSet(sel.b, e)}` : '';
-  const table = h.slice().reverse().map((x) => `<div class="list-row"><span class="muted" style="flex:none">${fmtDate(x.date)}.${x.date.slice(0, 4)}</span>
-    <span class="val grow" style="white-space:normal">${x.sets.map(fmtSetShort).join(' · ')}</span></div>`).join('');
+  const table = h.slice().reverse().map((x) => `<div class="list-row"><span class="date">${fmtDate(x.date)}.${x.date.slice(2, 4)}</span>
+    <span class="sets">${x.sets.map(fmtSetShort).join(' · ')}</span></div>`).join('');
   return `<div data-color="${e.day.color}">
-    <div class="top"><button class="icon-btn" data-action="tab" data-tab="progress" aria-label="Wróć">‹</button><h1>${e.name}</h1></div>
+    <div class="top"><button class="icon-btn" data-action="tab" data-tab="${ui.tab}" aria-label="Wróć">‹</button><h1>${e.name}</h1></div>
+    ${demo(e)}
+    <p class="muted small" style="margin:8px 0 14px">${e.day.name} · ${target(e)}${e.note ? ' · ' + e.note : ''}</p>
     <div class="card"><p class="eyebrow">${title}</p>
       ${pts.length ? chart(pts, ui.tip != null ? ui.tip : pts.length - 1) + `<p class="tip">${tip}</p>` : '<p class="muted" style="margin-top:8px">Brak zapisów. Wykres pojawi się po pierwszym treningu.</p>'}</div>
-    <div class="card"><p class="eyebrow">Plan: ${target(e)} · ${e.day.name}</p>
-      <p class="eyebrow" style="margin-top:12px">Treningi (kg × powt.)</p>${table || '<p class="muted">—</p>'}</div></div>`;
+    <div class="card"><p class="eyebrow">Treningi (kg × powt.)</p>${table || '<p class="muted">—</p>'}</div></div>`;
 }
 
 function chart(pts, selIdx) {
@@ -535,7 +609,7 @@ function chart(pts, selIdx) {
 }
 
 function viewSettings() {
-  const token = localStorage.getItem(TOKEN_KEY) || '';
+  const token = store.get(TOKEN_KEY) || '';
   const syncBox = sync.available
     ? `<div class="card stack"><h2 style="font-size:18px;color:var(--text)">Kopia na serwerze</h2>
       <p class="muted small">Dane zapisują się w telefonie. Po podaniu hasła (zmienna APP_TOKEN na serwerze) kopia trafia też na serwer.</p>
@@ -578,7 +652,7 @@ function tick() {
   }
   if (a && a.restEnd && !a.restDone && Date.now() >= a.restEnd) {
     a.restDone = true;
-    localStorage.setItem(KEY, JSON.stringify(state));
+    store.set(KEY, JSON.stringify(state));
     beep(2);
   }
   const it = state.itv;
@@ -595,7 +669,7 @@ function tick() {
     if (n.i !== it.phase) {
       if (it.phase != null) beep(n.phase.fast ? 3 : 2, n.phase.fast ? 1040 : 660);
       it.phase = n.i;
-      localStorage.setItem(KEY, JSON.stringify(state));
+      store.set(KEY, JSON.stringify(state));
     }
     if (ui.view === 'interval' && $('#itv-time')) {
       $('#itv-card').classList.toggle('fast', !!n.phase.fast);
@@ -669,14 +743,15 @@ const actions = {
     if (it.startedAt) { it.base = itvElapsed(it); it.startedAt = 0; } else it.startedAt = Date.now();
     save(); render();
   },
-  'itv-stop'() { if (confirm('Przerwać interwały? Nie zostaną zapisane.')) { state.itv = null; save(); go('plan'); } },
+  async 'itv-stop'() { if (await ask('Przerwać interwały? Nie zostaną zapisane.', 'Przerwij', true)) { state.itv = null; save(); go('plan'); } },
+  'summary-done'() { ui.summary = null; go('progress'); },
   'log-intervals'() { logCardio('interwaly', { rounds: ui.rounds }); render(); },
   'log-cardio'() { logCardio('cardio', { min: Math.round(parseNum($('#cardio-min').value)) || 50 }); render(); },
   'open-ex'(el) { ui.exId = el.dataset.ex; go('exercise'); },
   tip(el) { ui.tip = +el.dataset.i; render(); },
   'hist-all'() { ui.histAll = true; render(); },
-  'del-session'(el) {
-    if (!confirm('Usunąć ten trening z historii?')) return;
+  async 'del-session'(el) {
+    if (!(await ask('Usunąć ten trening z historii?', 'Usuń', true))) return;
     state.sessions = state.sessions.filter((s) => s.id !== el.dataset.id);
     save(); render();
   },
@@ -690,7 +765,7 @@ const actions = {
   },
   import() { $('#import-file').click(); },
   'save-token'() {
-    localStorage.setItem(TOKEN_KEY, $('#token').value.trim());
+    store.set(TOKEN_KEY, $('#token').value.trim());
     syncNow(true).then(render);
   },
 };
@@ -704,15 +779,15 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('focusin', (ev) => { if (ev.target.matches('.stepper input')) ev.target.select(); });
 document.addEventListener('change', (ev) => {
   if (ev.target.id !== 'import-file' || !ev.target.files[0]) return;
-  ev.target.files[0].text().then((text) => {
+  ev.target.files[0].text().then(async (text) => {
     const data = JSON.parse(text);
     if (!data || !Array.isArray(data.sessions)) throw new Error();
-    if (!confirm(`Zastąpić obecne dane kopią z pliku (${data.sessions.length} treningów)?`)) return;
+    if (!(await ask(`Zastąpić obecne dane kopią z pliku (${data.sessions.length} treningów)?`, 'Zastąp', true))) return;
     state = data; save(); toast('Wczytano kopię'); render();
   }).catch(() => toast('Nie udało się odczytać pliku'));
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') { render(); syncNow(); }
+  if (document.visibilityState === 'visible') { readDraftInputs(); render(); syncNow(); }
 });
 
 /* ---------- Kopia na serwerze (opcjonalna) ---------- */
@@ -723,28 +798,28 @@ function scheduleSync() {
   sync.timer = setTimeout(() => syncNow(), 1500);
 }
 async function syncNow(pull) {
-  const token = localStorage.getItem(TOKEN_KEY);
+  const token = store.get(TOKEN_KEY);
   try {
     if (!sync.checked) {
-      sync.available = (await (await fetch('/api/status')).json()).sync;
+      sync.available = (await (await fetch('api/status')).json()).sync;
       sync.checked = true;
     }
     if (!sync.available || !token) { sync.status = token ? 'wyłączona na serwerze' : 'podaj hasło'; return; }
     const headers = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
     if (pull || !sync.pulled) {
-      const res = await fetch('/api/data', { headers });
+      const res = await fetch('api/data', { headers });
       if (res.status === 401) { sync.status = 'błędne hasło'; return; }
       const remote = (await res.json()).data;
       sync.pulled = true;
       if (remote && remote.updatedAt > state.updatedAt) {
         state = remote;
-        localStorage.setItem(KEY, JSON.stringify(state));
+        store.set(KEY, JSON.stringify(state));
         sync.dirty = false;
         render();
       } else if (!remote || remote.updatedAt < state.updatedAt) sync.dirty = true;
     }
     if (sync.dirty) {
-      const res = await fetch('/api/data', { method: 'PUT', headers, body: JSON.stringify(state) });
+      const res = await fetch('api/data', { method: 'PUT', headers, body: JSON.stringify(state) });
       if (res.status === 401) { sync.status = 'błędne hasło'; return; }
       if (!res.ok) throw new Error();
       sync.dirty = false;
@@ -755,7 +830,10 @@ async function syncNow(pull) {
 window.addEventListener('online', () => syncNow());
 
 /* ---------- Start ---------- */
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => state);
+if (hot && hot.data && Array.isArray(hot.data.sessions) && hot.data.updatedAt > state.updatedAt) state = hot.data;
 if (state.active) ui.view = 'workout';
 render();
 syncNow(true);

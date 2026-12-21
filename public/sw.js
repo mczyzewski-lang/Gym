@@ -1,6 +1,9 @@
 // Offline: najpierw pamięć podręczna, w tle pobierana jest świeża wersja.
-const CACHE = 'gym-v1';
-const ASSETS = ['/', '/styles.css', '/app.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
+const CACHE = 'gym-v2';
+const EX = 'pullup-over incline-db seated-row ohp-machine lateral-db incline-curl triceps-rope pullup-neutral bench chest-row dips hammer-curl reverse-fly triceps-oh lateral-cable leg-press hip-thrust leg-curl calf-raise leg-ext dead-bug cable-crunch'.split(' ');
+const ASSETS = ['./', 'styles.css', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
+  'fonts/nunito-latin-wght-normal.woff2', 'fonts/nunito-latin-ext-wght-normal.woff2',
+  ...EX.flatMap((id) => [`img/${id}-0.jpg`, `img/${id}-1.jpg`])];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -13,10 +16,10 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
+  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.includes('/api/')) return;
   e.respondWith(
     caches.open(CACHE).then(async (cache) => {
-      const key = e.request.mode === 'navigate' ? '/' : e.request;
+      const key = e.request.mode === 'navigate' ? './' : e.request;
       const cached = await cache.match(key);
       const fresh = fetch(e.request).then((res) => {
         if (res.ok) cache.put(key, res.clone());

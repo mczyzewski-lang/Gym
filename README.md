@@ -32,3 +32,7 @@ Bez `APP_TOKEN` aplikacja działa tylko lokalnie. Kopię do pliku można pobrać
 ## Zmiana planu
 
 Plan jest na początku pliku `public/app.js` (tablica `DAYS`). Po zmianie plików podnieś numer wersji `CACHE` w `public/sw.js`.
+
+## Zdjęcia i czcionka
+
+Zdjęcia ćwiczeń pochodzą z [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (domena publiczna, Unlicense). Czcionka Nunito jest na licencji SIL Open Font License 1.1.
