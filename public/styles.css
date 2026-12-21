@@ -322,3 +322,10 @@ button.stat { font-weight: 800; font-size: 18px; min-height: 44px; }
 .spark circle { fill: var(--acc); }
 .list-row .date small { display: block; font-size: 12px; }
 .tile span + b { margin-top: 2px; font-size: 20px; }
+
+/* przerwa: wakacje, choroba */
+.week .m.pause { background: var(--line); color: var(--text); font-size: 10px; letter-spacing: 1px; }
+.banner.pause { background: var(--raised); color: var(--text); border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line); }
+.node.paused .disc { background: var(--bg); color: var(--muted); border: 3px dashed var(--muted); box-shadow: none; }
+.node.paused .disc svg { width: 28px; height: 28px; }
+input[type="date"].set-input { margin-top: 6px; color-scheme: dark; }

@@ -126,13 +126,18 @@ function ask(msg, yes = 'Tak', danger = false) {
 const ICON = {
   fire: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5 5.5 6 5.5 11.5a5.500 5.500 0 0 1-11 0c0-1.800.700-3.300 1.700-4.500.300 1.500 1 2.300 1.900 2.700C9.800 8.500 10.500 4.500 12 2z"/></svg>',
   bolt: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.500 2 5 13.500h5.500L9.500 22 19 10h-5.800z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.500" height="14" rx="1.500"/><rect x="13.500" y="5" width="4.500" height="14" rx="1.500"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>',
 };
 const demo = (e, cls = '') => `<div class="demo ${cls}"><img src="img/${e.id}-0.jpg" alt=""><img src="img/${e.id}-1.jpg" alt="Jak wykonać: ${e.name}"></div>`;
 
 /* ---------- Ciąg, ścieżka, odznaki ---------- */
 const parseDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+const BREAK_TYPES = { wakacje: 'Wakacje', choroba: 'Choroba' };
+const breakOn = (iso) => (state.breaks || []).find((b) => b.from <= iso && iso <= b.to);
+const dayDate = (monday, day) => { const x = new Date(monday); x.setDate(x.getDate() + day.dow - 1); return isoDate(x); };
 // Ciąg liczy zaplanowane treningi zrobione bez opuszczenia. Trening można nadrobić do niedzieli.
+// Dni objęte przerwą (wakacje, choroba) nie liczą się i nie zerują ciągu.
 function game() {
   const cur = weekDates();
   const curKey = isoDate(cur[0]);
@@ -148,17 +153,19 @@ function game() {
     for (const d = parseDate(keys[0]); ; d.setDate(d.getDate() + 7)) {
       const k = isoDate(d), done = byWeek[k] || new Set(), isCur = k >= curKey;
       weekNo++;
+      let excused = false;
       for (const day of DAYS) {
         if (done.has(day.id)) best = Math.max(best, ++streak);
+        else if (breakOn(dayDate(d, day))) excused = true;
         else if (!isCur) streak = 0;
       }
       if (DAYS.every((day) => done.has(day.id))) bestPerfect = Math.max(bestPerfect, ++perfect);
-      else if (!isCur) perfect = 0;
+      else if (!isCur && !excused) perfect = 0;
       if (isCur) break;
     }
   }
   const pull = Math.max(0, ...history(GOAL_EX).flatMap((h) => h.sets.filter((x) => !x.w).map((x) => x.r)));
-  return { streak, best, perfect, bestPerfect, weekNo, total: state.sessions.length, pull, done: byWeek[curKey] || new Set() };
+  return { streak, best, perfect, bestPerfect, weekNo, total: state.sessions.length, pull, done: byWeek[curKey] || new Set(), onBreak: breakOn(today()) };
 }
 const BADGES = [
   { key: 'best', title: 'Treningi z rzędu', levels: [3, 5, 10, 20, 30, 50], color: 'orange', name: (n) => `${n} treningów z rzędu` },
@@ -394,7 +401,7 @@ function render() {
   document.body.classList.toggle('fullscreen', full);
   keepAwake(ui.view === 'workout' || ui.view === 'interval');
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === ui.tab));
-  const views = { plan: viewPlan, workout: viewWorkout, interval: viewInterval, progress: viewProgress, exercise: viewExercise, settings: viewSettings, summary: viewSummary, path: viewPath };
+  const views = { plan: viewPlan, workout: viewWorkout, interval: viewInterval, progress: viewProgress, exercise: viewExercise, settings: viewSettings, summary: viewSummary, path: viewPath, break: viewBreak };
   $('#view').innerHTML = views[ui.view]();
   tick();
 }
@@ -413,8 +420,9 @@ function viewPlan() {
   const strip = dates.map((d, i) => {
     const pd = DAYS.find((x) => x.dow === i + 1);
     const done = pd && weekDone(pd.id, dates);
-    const mark = pd ? `<span class="m ${done ? 'done' : 'plan'}" data-color="${pd.color}">${done ? '✓' : ''}</span>` : '<span class="m"></span>';
-    return `<button data-action="sel" data-i="${i}" class="${i === todayIdx ? 'today' : ''} ${i === ui.sel ? 'sel' : ''}" aria-label="${DOW_FULL[i]}${done ? ', zrobione' : ''}">
+    const br = !done && breakOn(isoDate(d));
+    const mark = br ? '<span class="m pause">II</span>' : pd ? `<span class="m ${done ? 'done' : 'plan'}" data-color="${pd.color}">${done ? '✓' : ''}</span>` : '<span class="m"></span>';
+    return `<button data-action="sel" data-i="${i}" class="${i === todayIdx ? 'today' : ''} ${i === ui.sel ? 'sel' : ''}" aria-label="${DOW_FULL[i]}${done ? ', zrobione' : br ? ', przerwa' : ''}">
       <span class="d">${DOW[i]}</span><span class="n">${d.getDate()}</span>${mark}</button>`;
   }).join('');
 
@@ -429,14 +437,14 @@ function viewPlan() {
   const resume = a ? `<button class="banner" data-color="${dayById(a.dayId).color}" data-action="resume"><span>Trening w toku: ${dayById(a.dayId).name}</span><span>Wróć ›</span></button>` : '';
   const itv = state.itv ? `<button class="banner" data-color="teal" data-action="open-interval"><span>Interwały w toku</span><span>Wróć ›</span></button>` : '';
 
-  const streak = game().streak;
+  const streak = game().streak, onBreak = breakOn(today());
   const wk = new Set(state.sessions.filter((s) => s.date >= isoDate(dates[0]) && s.date <= isoDate(dates[6])).map((s) => s.dayId)).size;
   const todays = DAYS.find((d) => d.dow === todayIdx + 1);
   return `<div class="top"><div class="hello"><p>Cześć, ${USER}!</p><h1>${todays ? 'Dziś: ' + todays.name : 'Dziś wolne'}</h1></div>
       <button class="stat fire ${streak ? '' : 'off'}" data-action="tab" data-tab="path" aria-label="Treningi z rzędu: ${streak}. Otwórz ścieżkę">${ICON.fire}${streak}</button>
       <span class="stat" style="color:var(--gold)" aria-label="Treningi w tym tygodniu: ${wk} z 5">${ICON.bolt}${wk}/5</span>
       <button class="icon-btn" data-action="settings" aria-label="Ustawienia">⚙</button></div>
-    ${resume}${itv}<div class="week">${strip}</div>${body}
+    ${resume}${itv}${onBreak ? `<button class="banner pause" data-action="open-break"><span>Przerwa: ${BREAK_TYPES[onBreak.type].toLowerCase()} do ${fmtDate(onBreak.to)}</span><span>Zmień ›</span></button>` : ''}<div class="week">${strip}</div>${body}
     <details class="card"><summary>Superserie A → B</summary>
       <p>Bez przerwy między ćwiczeniami A i B. Odpocznij po B. Powtórz parę tyle razy, ile jest serii. Solo odpoczywaj po każdej serii.</p></details>
     <details class="card"><summary>Powrót i progresja</summary>
@@ -573,12 +581,16 @@ function viewSummary() {
 function viewPath() {
   const g = game();
   const todayIdx = (new Date().getDay() + 6) % 7;
-  const pending = DAYS.filter((d) => !g.done.has(d.id));
+  const cur = weekDates(), nxt = weekDates(new Date(cur[6].getFullYear(), cur[6].getMonth(), cur[6].getDate() + 1));
+  const pausedIn = (dates, done) => (d) => !done.has(d.id) && breakOn(isoDate(dates[d.dow - 1]));
+  const paused = pausedIn(cur, g.done);
+  const pending = DAYS.filter((d) => !g.done.has(d.id) && !paused(d));
   const todays = pending.find((d) => d.dow === todayIdx + 1);
   const overdue = pending.filter((d) => d.dow < todayIdx + 1);
   let msg;
   if (!g.total) msg = 'Zrób pierwszy trening, żeby zacząć ciąg.';
-  else if (!pending.length) msg = 'Tydzień zaliczony w całości. Odpocznij do poniedziałku.';
+  else if (g.onBreak) msg = `Przerwa (${BREAK_TYPES[g.onBreak.type].toLowerCase()}) do ${fmtDate(g.onBreak.to)}. Ciąg jest zamrożony i nie przepadnie.`;
+  else if (!pending.length) msg = g.done.size === DAYS.length ? 'Tydzień zaliczony w całości. Odpocznij do poniedziałku.' : 'Reszta tygodnia to przerwa. Ciąg jest bezpieczny.';
   else {
     msg = todays ? `Dziś ${todays.name}. Zrób go, a ciąg wzrośnie do ${g.streak + 1}.` : overdue.length ? '' : `Na dziś wszystko zrobione. Następny: ${pending[0].name}.`;
     if (overdue.length) msg += ` Do nadrobienia do niedzieli: ${overdue.map((d) => d.name).join(', ')}. Inaczej ciąg wróci do zera.`;
@@ -586,20 +598,22 @@ function viewPath() {
   const head = `<div class="card streak ${g.streak ? '' : 'off'}"><div class="row"><span class="flame">${ICON.fire}</span>
       <div><div class="num">${g.streak}</div><p class="eyebrow">${g.streak === 1 ? 'trening z rzędu' : 'treningów z rzędu'}</p></div>
       <div style="margin-left:auto;text-align:right"><p class="eyebrow">Rekord</p><b style="font-size:22px">${g.best}</b></div></div>
-    <p style="margin-top:10px">${msg.trim()}</p></div>`;
+    <p style="margin-top:10px">${msg.trim()}</p>
+    <button class="btn ghost" data-action="open-break" style="margin-top:12px">${g.onBreak ? 'Przerwy' : 'Zaplanuj przerwę'}</button></div>`;
 
   const OFF = [0, -46, -66, -46, 0];
   const nextUp = todays || pending[0];
   const unit = (no, locked) => {
     const done = locked ? new Set() : g.done;
+    const isPaused = pausedIn(locked ? nxt : cur, done);
     const nodes = DAYS.map((d, i) => {
-      const ok = done.has(d.id), cur = !locked && nextUp === d;
-      const cls = ok ? 'done' : locked ? 'locked' : cur ? 'cur' : 'open';
-      const inner = `${cur ? '<span class="bubble">Start</span>' : ''}<span class="disc">${ok ? ICON.check : DOW[d.dow - 1]}</span><span class="cap">${d.name}</span>`;
+      const ok = done.has(d.id), br = isPaused(d), cur = !locked && nextUp === d;
+      const cls = ok ? 'done' : br ? 'paused' : locked ? 'locked' : cur ? 'cur' : 'open';
+      const inner = `${cur ? '<span class="bubble">Start</span>' : ''}<span class="disc">${ok ? ICON.check : br ? ICON.pause : DOW[d.dow - 1]}</span><span class="cap">${br ? `${d.name} · ${BREAK_TYPES[br.type].toLowerCase()}` : d.name}</span>`;
       return `<div class="node ${cls}" data-color="${d.color}" style="transform:translateX(${OFF[i]}px)">
         ${locked ? `<div class="hit">${inner}</div>` : `<button class="hit" data-action="node" data-i="${d.dow - 1}" aria-label="${d.name}${ok ? ', zrobione' : ''}">${inner}</button>`}</div>`;
     }).join('');
-    const full = !locked && !pending.length;
+    const full = !locked && g.done.size === DAYS.length;
     return `<div class="unit ${locked ? 'locked' : ''}"><div class="unit-head"><div><p class="eyebrow">Tydzień ${no}</p><b>${locked ? 'Następny tydzień' : `${g.done.size} z 5 treningów`}</b></div>${locked ? '' : `<span>${full ? '5/5' : 'w toku'}</span>`}</div>
       ${nodes}<div class="node chest ${full ? 'done' : 'locked'}" style="transform:translateX(46px)"><div class="hit"><span class="disc">5/5</span><span class="cap">${full ? 'Pełny tydzień' : 'Nagroda za pełny tydzień'}</span></div></div></div>`;
   };
@@ -614,6 +628,25 @@ function viewPath() {
   return `<div class="top"><div class="hello"><p>${USER}</p><h1>Ścieżka</h1></div><button class="icon-btn" data-action="settings" aria-label="Ustawienia">⚙</button></div>
     ${head}${unit(g.weekNo, false)}${unit(g.weekNo + 1, true)}
     <div class="card"><div class="row spread"><h2 style="font-size:20px;color:var(--text)">Odznaki</h2><span class="stat" style="color:var(--gold)">${count}/${all}</span></div>${badges}</div>`;
+}
+
+function viewBreak() {
+  const t = today();
+  const plus = new Date(); plus.setDate(plus.getDate() + 6);
+  const type = ui.breakType || 'wakacje';
+  const list = (state.breaks || []).slice().sort((a, b) => (a.from < b.from ? 1 : -1)).map((b) => {
+    const st = b.to < t ? 'zakończona' : b.from > t ? 'zaplanowana' : 'trwa';
+    return `<div class="list-row"><span class="grow">${BREAK_TYPES[b.type]}<small class="muted" style="display:block">${fmtDate(b.from)}.${b.from.slice(0, 4)} – ${fmtDate(b.to)}.${b.to.slice(0, 4)} · ${st}</small></span>
+      ${st === 'trwa' ? `<button class="btn ghost" style="width:auto;font-size:13px" data-action="end-break" data-id="${b.id}">Zakończ</button>` : ''}
+      <button class="icon-btn" data-action="del-break" data-id="${b.id}" aria-label="Usuń przerwę">✕</button></div>`;
+  }).join('');
+  return `<div class="top"><button class="icon-btn" data-action="tab" data-tab="path" aria-label="Wróć">‹</button><h1>Przerwa</h1></div>
+    <div class="card stack"><p class="muted">W czasie przerwy opuszczone treningi nie zerują ciągu. Dni przerwy są oznaczone na ścieżce i w planie tygodnia.</p>
+      <div class="seg">${Object.entries(BREAK_TYPES).map(([k, v]) => `<button data-action="break-type" data-t="${k}" class="${type === k ? 'on' : ''}">${v}</button>`).join('')}</div>
+      <div><label class="eyebrow" for="break-from">Od</label><input class="set-input" type="date" id="break-from" value="${t}"></div>
+      <div><label class="eyebrow" for="break-to">Do (włącznie)</label><input class="set-input" type="date" id="break-to" value="${isoDate(plus)}"></div>
+      <button class="btn" data-action="save-break">Zapisz przerwę</button></div>
+    <div class="card"><p class="eyebrow">Twoje przerwy</p>${list || '<p class="muted" style="margin-top:6px">Brak przerw.</p>'}</div>`;
 }
 
 function viewInterval() {
@@ -876,6 +909,31 @@ const actions = {
   async 'itv-stop'() { if (await ask('Przerwać interwały? Nie zostaną zapisane.', 'Przerwij', true)) { state.itv = null; save(); go('plan'); } },
   'summary-done'() { ui.summary = null; go('path'); },
   node(el) { ui.sel = +el.dataset.i; go('plan'); },
+  'open-break'() { go('break'); },
+  'break-type'(el) {
+    const f = $('#break-from').value, t = $('#break-to').value;
+    ui.breakType = el.dataset.t; render();
+    $('#break-from').value = f; $('#break-to').value = t;
+  },
+  'save-break'() {
+    const from = $('#break-from').value, to = $('#break-to').value;
+    if (!from || !to) return toast('Podaj obie daty');
+    if (to < from) return toast('Data końca jest przed początkiem');
+    state.breaks = (state.breaks || []).concat({ id: Date.now().toString(36), type: ui.breakType || 'wakacje', from, to });
+    ui.breakType = null;
+    save(); toast('Przerwa zapisana'); go('path');
+  },
+  'end-break'(el) {
+    const b = state.breaks.find((x) => x.id === el.dataset.id);
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    if (isoDate(y) < b.from) state.breaks = state.breaks.filter((x) => x !== b); else b.to = isoDate(y);
+    save(); toast('Przerwa zakończona'); render();
+  },
+  async 'del-break'(el) {
+    if (!(await ask('Usunąć tę przerwę? Opuszczone wtedy treningi znów będą liczyć się do ciągu.', 'Usuń', true))) return;
+    state.breaks = state.breaks.filter((x) => x.id !== el.dataset.id);
+    save(); render();
+  },
   'log-intervals'() { logCardio('interwaly', { rounds: ui.rounds }); render(); },
   'log-cardio'() { logCardio('cardio', { min: Math.round(parseNum($('#cardio-min').value)) || 50 }); render(); },
   'open-ex'(el) { ui.exId = el.dataset.ex; go('exercise'); },
@@ -897,7 +955,7 @@ const actions = {
   import() { $('#import-file').click(); },
   reset() {
     if ($('#reset-code').value.trim() !== RESET_CODE) return toast('Błędny kod');
-    state = { v: 1, sessions: [], active: null, itv: null, updatedAt: 0 };
+    state = { v: 1, sessions: [], breaks: [], active: null, itv: null, updatedAt: 0 };
     draft = null; ui.summary = null;
     save(); toast('Dane zresetowane'); go('plan');
   },
