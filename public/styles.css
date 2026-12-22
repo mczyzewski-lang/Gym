@@ -338,3 +338,55 @@ input[type="date"].set-input { margin-top: 6px; color-scheme: dark; }
 .tips summary::before { content: "+"; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; flex: none; }
 .tips details[open] summary::before { content: "−"; }
 .tips details p { color: var(--muted); font-size: 14px; margin: 0 0 8px 30px; }
+
+/* okno ćwiczenia nad planem dnia */
+body.sheet-open { overflow: hidden; }
+.exsheet-back { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 8; }
+.exsheet {
+  position: fixed; left: 0; right: 0; bottom: 0; top: calc(env(safe-area-inset-top) + 84px); z-index: 9;
+  max-width: 560px; margin: 0 auto; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  background: var(--bg); border: 2px solid var(--acc); border-bottom: 0; border-radius: 24px 24px 0 0;
+  padding: 0 16px calc(env(safe-area-inset-bottom) + 20px); box-shadow: 0 -12px 40px rgba(0,0,0,.5);
+}
+.exsheet.enter { animation: sheetUp .34s cubic-bezier(.2,.9,.3,1); }
+.exsheet-back.enter { animation: fadeIn .25s ease-out; }
+@keyframes sheetUp { from { transform: translateY(100%); } }
+@keyframes fadeIn { from { opacity: 0; } }
+.exsheet-head { position: sticky; top: 0; z-index: 5; background: var(--bg); display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0 10px; margin-bottom: 6px; }
+.exsheet-head::before { content: ""; position: absolute; top: 5px; left: 50%; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: var(--line); }
+.exsheet-head .btn { width: auto; min-height: 42px; font-size: 13px; flex: none; margin: 0; }
+.exsheet .restbar { position: static; }
+.ex.fin .name { color: var(--muted); }
+.ex .tick { width: 28px; height: 28px; border-radius: 50%; background: var(--acc); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.ex .tick svg { width: 16px; height: 16px; }
+.prog .ex.cur { outline: 2px solid var(--acc); }
+@media (prefers-reduced-motion: reduce) { .exsheet.enter, .exsheet-back.enter { animation: none; } }
+
+/* świętowanie */
+#party { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; padding: 20px; animation: fadeIn .2s; }
+#party canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.party-card { position: relative; width: 100%; max-width: 380px; background: var(--bg); border: 2px solid var(--gold); border-radius: 24px; padding: 18px; text-align: center; animation: pop .4s cubic-bezier(.2,1.4,.4,1); }
+@keyframes pop { from { transform: scale(.7); opacity: 0; } }
+.party-media { border-radius: 16px; overflow: hidden; background: var(--raised); margin-bottom: 14px; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; }
+.party-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.party-card h2 { font-size: 22px; margin: 4px 0 8px; }
+.party-line { font-size: 17px; font-weight: 800; margin-bottom: 16px; text-wrap: balance; }
+.scene { width: 70%; height: auto; }
+.scene .pump { transform-origin: 226px 400px; animation: pump .7s ease-in-out infinite alternate; }
+@keyframes pump { to { transform: scale(1.18, 1.3); } }
+.scene .lift { transform-origin: center; animation: lift .6s ease-in-out infinite alternate; }
+@keyframes lift { from { transform: translateY(70px) rotate(-8deg); } to { transform: translateY(-70px) rotate(8deg); } }
+.scene .burn { transform-origin: 256px 420px; animation: burn .5s ease-in-out infinite alternate; }
+@keyframes burn { to { transform: scale(1.12, 1.2) rotate(3deg); } }
+
+/* blokada kodem */
+body.locked #view, body.locked #tabs { display: none; }
+#lock { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 24px; }
+#lock[hidden] { display: none; }
+.lock-box { width: 100%; max-width: 340px; text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.lock-box h1 { font-size: 28px; }
+.lock-input { width: 200px; height: 64px; border-radius: 16px; border: 2px solid var(--line); background: var(--raised); text-align: center; font-size: 32px; font-weight: 800; letter-spacing: .3em; }
+.lock-input:focus { outline: none; border-color: var(--blue); }
+.lock-input:disabled { opacity: .5; }
+#lock-msg { min-height: 22px; color: var(--danger); font-weight: 800; }
+.lock-box .btn:disabled { opacity: .5; box-shadow: none; }

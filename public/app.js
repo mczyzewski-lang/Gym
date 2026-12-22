@@ -54,7 +54,9 @@ const repRange = (e) => (e.min === e.max ? e.min : e.min + '–' + e.max) + (e.p
 
 /* ---------- Stan i zapis ---------- */
 const USER = 'Marek';
-const RESET_CODE = '8810';
+const APP_CODE = '8810'; // kod wejścia i kod resetu danych
+const RESET_CODE = APP_CODE;
+const LOCK_SECONDS = 60;
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} },
@@ -62,7 +64,7 @@ const store = {
 const KEY = 'gym.v1';
 const TOKEN_KEY = 'gym.token';
 let state = loadState();
-const ui = { view: 'plan', tab: 'plan', sel: null, exId: null, tip: null, rounds: 6, histAll: false };
+const ui = { view: 'plan', tab: 'plan', sel: null, exId: null, tip: null, rounds: 6, histAll: false, sheet: false, sheetAnim: false };
 let draft = null; // { key, w, r } — wartości wpisywane dla bieżącej serii
 
 function loadState() {
@@ -164,16 +166,19 @@ function game() {
     else (byWeek[k] = byWeek[k] || new Set()).add(s.dayId);
   }
   const keys = Object.keys(byWeek).concat(Object.keys(vacGot)).sort();
+  const start = state.startDate || '';
+  const startKey = start ? isoDate(weekDates(parseDate(start))[0]) : '';
+  const firstKey = [keys[0], startKey].filter(Boolean).sort()[0];
   let streak = 0, best = 0, perfect = 0, bestPerfect = 0, weekNo = 1;
-  if (keys.length && keys[0] <= curKey) {
+  if (firstKey && firstKey <= curKey) {
     weekNo = 0;
-    for (const d = parseDate(keys[0]); ; d.setDate(d.getDate() + 7)) {
+    for (const d = parseDate(firstKey); ; d.setDate(d.getDate() + 7)) {
       const k = isoDate(d), done = byWeek[k] || new Set(), isCur = k >= curKey;
       weekNo++;
       let excused = false;
       for (const day of DAYS) {
         if (done.has(day.id)) best = Math.max(best, ++streak);
-        else if (breakOn(dayDate(d, day))) excused = true;
+        else if (breakOn(dayDate(d, day)) || dayDate(d, day) < start) excused = true; // przerwa albo dzień sprzed startu
         else if (!isCur) streak = 0;
       }
       // W tygodniu wakacyjnym obowiązuje minimum bez siłowni.
@@ -185,6 +190,7 @@ function game() {
       if (isCur) break;
     }
   }
+  if (startKey) weekNo = startKey <= curKey ? Math.round((parseDate(curKey) - parseDate(startKey)) / 6048e5) + 1 : 1;
   const pull = Math.max(0, ...history(GOAL_EX).flatMap((h) => h.sets.filter((x) => !x.w).map((x) => x.r)));
   return { streak, best, perfect, bestPerfect, weekNo, total: state.sessions.length, pull, done: byWeek[curKey] || new Set(), onBreak: breakOn(today()), vacGot: vacGot[curKey] || 0, vacNeed: vacNeed(cur[0]) };
 }
@@ -301,6 +307,7 @@ async function startWorkout(dayId) {
   state.active = { id: Date.now().toString(36), dayId, date: today(), start: Date.now(), sets: {}, cur: 0, edit: null, restEnd: 0, restTotal: 0, restDone: false };
   allEx(day).forEach((e) => { state.active.sets[e.id] = []; });
   draft = null;
+  ui.sheet = ui.sheetAnim = true;
   save();
   go('workout');
 }
@@ -342,6 +349,11 @@ function completeSet() {
     a.edit = null;
   } else {
     a.sets[t.ex.id].push({ w, r, t: Date.now() });
+    const block = dayById(a.dayId).blocks.find((b) => b.ex.includes(t.ex));
+    if (block.ex.every((e) => doneCount(a, e.id) >= e.sets) && doneCount(a, t.ex.id) === t.ex.sets) {
+      ui.sheet = false;
+      celebrate(block.ex.map((e) => e.name));
+    }
     const st = steps(dayById(a.dayId));
     const n = nextOpen(a, st, a.cur);
     if (t.rest && n !== -1) { a.restEnd = Date.now() + t.rest * 1000; a.restTotal = t.rest; a.restDone = false; }
@@ -351,7 +363,6 @@ function completeSet() {
   draft = null;
   save();
   render();
-  window.scrollTo(0, 0);
 }
 async function finishWorkout() {
   const a = state.active;
@@ -420,10 +431,13 @@ function go(view) {
 function render() {
   const full = ui.view === 'workout' || ui.view === 'interval' || ui.view === 'summary';
   document.body.classList.toggle('fullscreen', full);
+  if (ui.view !== 'workout') ui.sheet = false;
   keepAwake(ui.view === 'workout' || ui.view === 'interval');
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === ui.tab));
   const views = { plan: viewPlan, workout: viewWorkout, interval: viewInterval, progress: viewProgress, exercise: viewExercise, settings: viewSettings, summary: viewSummary, path: viewPath, break: viewBreak };
   $('#view').innerHTML = views[ui.view]();
+  document.body.classList.toggle('sheet-open', ui.view === 'workout' && ui.sheet);
+  ui.sheetAnim = false;
   tick();
 }
 
@@ -496,6 +510,7 @@ function planStrength(day, dates) {
   const isActive = state.active && state.active.dayId === day.id;
   return `<div class="card" data-color="${day.color}">
     <div class="row spread"><h2>${day.name}</h2><span class="eyebrow">${vac ? `Wakacje · ${vacGot} z ${VAC_PER_WEEK} w tym tyg.` : DOW_FULL[day.dow - 1] + (done ? ' · zrobione ✓' : '')}</span></div>
+    ${!vac && state.startDate && state.startDate <= today() && game().weekNo <= 2 ? `<p class="small" style="margin-top:6px;color:var(--gold);font-weight:800">Tydzień ${game().weekNo} z 2 na powrót: po 2 serie, z zapasem 3 powtórzeń.</p>` : ''}
     ${vac ? '<p class="muted small" style="margin-top:6px">2 rundy, 12–15 min, np. poniedziałek i czwartek. Zacznij od 2 minut marszu w miejscu, krążeń ramion i kilku przysiadów. Zostaw 2 powtórzenia w zapasie.</p>' : ''}
     <div class="ex-list">${rows}</div>
     <button class="btn" data-action="${isActive ? 'resume' : 'start'}" data-day="${day.id}">${isActive ? 'Wróć do treningu' : done ? 'Zrób jeszcze raz' : 'Zacznij trening'}</button>
@@ -545,13 +560,14 @@ function viewWorkout() {
 
   let now;
   if (!t) {
+    ui.sheet = false;
     now = `<div class="card now"><h2>Wszystkie serie zrobione</h2><p class="muted" style="margin-top:6px">Dobra robota. Zapisz trening.</p>
       <button class="btn" data-action="finish">Zakończ i zapisz</button></div>`;
   } else {
     ensureDraft(a, t);
     const e = t.ex;
     const last = lastOf(e.id);
-    now = `<div class="card now">
+    now = `<div class="now">
       <div class="row">${t.letter ? `<span class="badge">${t.letter}</span>` : ''}<h2>${e.name}</h2></div>
       ${demo(e, 'compact')}
       ${day === VAC && e.note ? `<p class="muted small" style="margin-top:8px">${e.note}</p>` : ''}
@@ -578,21 +594,32 @@ function viewWorkout() {
       const chips = Array.from({ length: Math.max(e.sets, sets.length) }, (_, i) => sets[i]
         ? `<button data-action="edit-set" data-ex="${e.id}" data-i="${i}" aria-label="Popraw serię ${i + 1}">${fmtSetShort(sets[i])}</button>`
         : `<span class="todo">${i + 1}</span>`).join('');
-      const cur = t && t.ex.id === e.id;
-      return `<div class="ex ${cur ? 'cur' : ''}" data-action="jump" data-ex="${e.id}" role="button">
+      const cur = t && t.ex.id === e.id, fin = sets.length >= e.sets;
+      return `<div class="ex ${cur ? 'cur' : ''} ${fin ? 'fin' : ''}" data-action="jump" data-ex="${e.id}" role="button">
         <span class="thumb-wrap"><img class="thumb" src="img/${e.id}-1.jpg" alt="" loading="lazy">${pair ? `<span class="badge">${'AB'[k]}</span>` : ''}</span>
-        <span class="name">${e.name}<div class="chips">${chips}</div></span></div>`;
+        <span class="name">${e.name}<div class="chips">${chips}</div></span>${fin ? `<span class="tick">${ICON.check}</span>` : '<span class="chev">›</span>'}</div>`;
     }).join('');
     return pair ? `<div class="pair">${inner}</div>` : inner;
   }).join('');
 
+  const exList = allEx(day);
+  const open = ui.sheet && t;
+  const anim = ui.sheetAnim ? 'enter' : '';
+  const sheet = open ? `<div class="exsheet-back ${anim}" data-action="sheet-close"></div>
+    <div class="exsheet ${anim}" role="dialog" aria-modal="true" aria-label="${t.ex.name}">
+      <div class="exsheet-head"><div><p class="eyebrow">${day.name} · ćwiczenie ${exList.indexOf(t.ex) + 1} z ${exList.length}</p><p class="muted small">Plan dnia czeka w tle.</p></div>
+        <button class="btn ghost" data-action="sheet-close">Plan dnia ▾</button></div>
+      ${rest}${now}</div>` : '';
+  const cont = t ? `<button class="btn" data-action="sheet-open">${a.restEnd ? 'Wróć do' : doneSets ? 'Dalej' : 'Zacznij'}: ${t.ex.name}</button>` : '';
+
   return `<div data-color="${day.color}">
     <div class="lesson-top"><button class="icon-btn flat" data-action="tab" data-tab="plan" aria-label="Wróć do planu, trening zostaje w toku">✕</button>
       <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="${totalSets}" aria-valuenow="${doneSets}"><i style="width:${(doneSets / totalSets) * 100}%"></i></div>
-      <span class="sub" id="elapsed"></span></div>
-    ${rest}${now}
-    <div class="card"><p class="eyebrow">${day.name} · ${doneSets} z ${totalSets} serii</p><p class="muted small">Dotknij ćwiczenia, aby zrobić je teraz. Dotknij serii, aby ją poprawić.</p><div class="prog">${list}</div></div>
-    ${t ? '<button class="btn ghost" data-action="finish">Zakończ trening</button>' : ''}
+      <span class="sub" ${open ? '' : 'id="elapsed"'}></span></div>
+    ${open ? '' : rest}${t ? '' : now}
+    <div class="card"><h2>${day.name}</h2><p class="eyebrow" style="margin-top:2px">${doneSets} z ${totalSets} serii</p><p class="muted small" style="margin-top:6px">Dotknij ćwiczenia, aby je otworzyć. Dotknij serii, aby ją poprawić.</p><div class="prog">${list}</div></div>
+    <div class="stack">${cont}${t ? '<button class="btn ghost" data-action="finish">Zakończ trening</button>' : ''}</div>
+    ${sheet}
   </div>`;
 }
 
@@ -748,7 +775,7 @@ function viewProgress() {
       <button class="icon-btn" data-action="settings" aria-label="Ustawienia">⚙</button></div>
     ${goal}
     <div class="tiles"><div class="tile"><b>${week}/5</b><span>ten tydzień</span></div><div class="tile"><b>${month}</b><span>ostatnie 30 dni</span></div><div class="tile"><b>${state.sessions.length}</b><span>razem</span></div></div>
-    ${readyCard}${groups}
+    ${state.startDate ? `<p class="muted small" style="margin:-4px 0 14px">Trenujesz od ${fmtDate(state.startDate)}.${state.startDate.slice(0, 4)} · tydzień ${game().weekNo}</p>` : ''}${readyCard}${groups}
     <div class="card"><h2 style="font-size:18px;color:var(--text);margin-bottom:4px">Historia</h2>${hist || '<p class="muted">Jeszcze nic tu nie ma.</p>'}
     ${sess.length > 8 && !ui.histAll ? '<button class="btn ghost" data-action="hist-all" style="margin-top:8px">Pokaż wszystko</button>' : ''}</div>`;
 }
@@ -818,6 +845,10 @@ function viewSettings() {
       <p class="small muted">Stan: ${esc(sync.status)}</p></div>`
     : `<div class="card"><h2 style="font-size:18px;color:var(--text)">Kopia na serwerze</h2><p class="muted small" style="margin-top:6px">${sync.checked ? 'Wyłączona. Ustaw APP_TOKEN na serwerze, aby ją włączyć.' : 'Brak połączenia z serwerem.'} Dane są zapisane w tym telefonie.</p></div>`;
   return `<div class="top"><button class="icon-btn" data-action="tab" data-tab="${ui.tab}" aria-label="Wróć">‹</button><h1>Ustawienia</h1></div>
+    <div class="card stack"><h2 style="font-size:18px;color:var(--text)">Start treningów</h2>
+      <p class="muted small">Od tej daty liczą się tygodnie na ścieżce i ciąg. Dni sprzed startu nie zerują ciągu.</p>
+      <input class="set-input" type="date" id="start-date" value="${state.startDate || ''}" aria-label="Data startu treningów">
+      <button class="btn ghost" data-action="save-start">Zapisz datę startu</button></div>
     <div class="card stack"><h2 style="font-size:18px;color:var(--text)">Instalacja na telefonie</h2>
       <p class="muted small">iPhone: Safari → Udostępnij → „Do ekranu początkowego”. Android: Chrome → menu → „Zainstaluj aplikację”.</p></div>
     ${syncBox}
@@ -890,6 +921,121 @@ function tick() {
 }
 setInterval(tick, 250);
 
+/* ---------- Świętowanie po całym ćwiczeniu ---------- */
+// GIF-y leżą w public/gif; gdy lista jest pusta albo plik się nie wczyta, pokazujemy własną animację.
+const GIFS = [];
+const LINES = [
+  'Drążek prosi o litość.', 'Hantle już się Ciebie boją.', 'Koszulki zaczynają się martwić o rękawy.',
+  'Kanapa płacze, że dziś jej nie wybrałeś.', 'Jeszcze trochę i będziesz otwierał słoiki całej rodzinie.',
+  `Grawitacja: 0, ${USER}: 1.`, 'Muscle-up właśnie zrobił się o krok bliżej.', 'To nie pot, to tłuszcz płacze.',
+  'Schody ruchome? Nie znam.', 'Lustro w szatni już się nie może doczekać.', 'Jutro będzie bolało. To dobrze.',
+  'Kolejne odhaczone. Maszyna.', 'Trener by się wzruszył.', 'Tego nie da się już cofnąć. Zrobione.',
+];
+const SCENES = [
+  `<svg viewBox="0 0 512 512" class="scene"><g fill="#ffc800" stroke="#ffc800" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M96 372 L392 392" fill="none" stroke-width="112"/><path d="M392 384 L340 190" fill="none" stroke-width="96"/>
+    <ellipse class="pump" cx="226" cy="318" rx="118" ry="92" stroke="none"/>
+    <rect x="262" y="76" width="134" height="124" rx="50" stroke="none"/><rect x="244" y="112" width="60" height="62" rx="28" stroke="none"/></g></svg>`,
+  `<svg viewBox="0 0 512 512" class="scene"><g class="lift" fill="#93d333"><rect x="150" y="226" width="212" height="48" rx="14"/>
+    <rect x="116" y="158" width="58" height="184" rx="22"/><rect x="338" y="158" width="58" height="184" rx="22"/>
+    <rect x="74" y="194" width="48" height="112" rx="20"/><rect x="390" y="194" width="48" height="112" rx="20"/></g></svg>`,
+  `<svg viewBox="0 0 512 512" class="scene"><path class="burn" fill="#ff9f1a" d="M256 60c20 70 110 120 110 230a110 110 0 0 1-220 0c0-36 14-66 34-90 6 30 20 46 38 54-8-70 8-150 38-194z"/></svg>`,
+];
+let lastPick = '';
+function pick(list) {
+  let x;
+  do { x = list[Math.floor(Math.random() * list.length)]; } while (list.length > 1 && x === lastPick);
+  return (lastPick = x);
+}
+function celebrate(names) {
+  const old = $('#party');
+  if (old) old.remove();
+  const el = document.createElement('div');
+  el.id = 'party';
+  const scene = SCENES[Math.floor(Math.random() * SCENES.length)];
+  const gif = GIFS.length ? GIFS[Math.floor(Math.random() * GIFS.length)] : null;
+  el.innerHTML = `<canvas></canvas><div class="party-card" role="dialog" aria-modal="true">
+    <div class="party-media">${gif ? `<img src="${gif.src}" alt="">` : scene}</div>
+    <p class="eyebrow" style="color:var(--gold)">Ćwiczenie zaliczone</p>
+    <h2>${names.map(esc).join(' + ')}</h2>
+    <p class="party-line">${esc(pick(LINES))}</p>
+    <button class="btn" data-action="party-close">Dalej</button></div>`;
+  document.body.appendChild(el);
+  const img = el.querySelector('img');
+  if (img) img.onerror = () => { el.querySelector('.party-media').innerHTML = scene; };
+  [660, 880, 1320].forEach((f, i) => setTimeout(() => beep(1, f), i * 140));
+  confetti(el.querySelector('canvas'));
+}
+function confetti(cv) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = (cv.width = innerWidth * dpr), H = (cv.height = innerHeight * dpr);
+  const ctx = cv.getContext('2d');
+  const colors = ['#93d333', '#ff9f1a', '#49c0f8', '#ce82ff', '#ffc800', '#ff6b6b'];
+  const bits = Array.from({ length: 150 }, (_, i) => ({
+    x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.35,
+    vx: (Math.random() - 0.5) * 22 * dpr, vy: -(6 + Math.random() * 18) * dpr,
+    s: (6 + Math.random() * 8) * dpr, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: colors[i % colors.length],
+  }));
+  const t0 = performance.now();
+  (function frame(now) {
+    if (!cv.isConnected) return;
+    ctx.clearRect(0, 0, W, H);
+    const age = now - t0;
+    for (const b of bits) {
+      b.vy += 0.45 * dpr; b.vx *= 0.99; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r);
+      ctx.globalAlpha = Math.max(0, 1 - age / 3500);
+      ctx.fillStyle = b.c; ctx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); ctx.restore();
+    }
+    if (age < 3500) requestAnimationFrame(frame); else ctx.clearRect(0, 0, W, H);
+  })(t0);
+}
+
+/* ---------- Blokada kodem ---------- */
+// To blokada ekranu na tym urządzeniu, nie zabezpieczenie danych: kod jest w kodzie aplikacji.
+const UNLOCK_KEY = 'gym.unlocked', LOCK_KEY = 'gym.lockUntil';
+const isUnlocked = () => store.get(UNLOCK_KEY) === '1' || memUnlocked;
+let memUnlocked = false;
+function showLock() {
+  document.body.classList.add('locked');
+  const el = $('#lock');
+  el.hidden = false;
+  el.innerHTML = `<form class="lock-box" id="lock-form"><img src="favicon.svg" alt="" width="96" height="96">
+    <h1>Cześć, ${USER}!</h1><p class="muted">Wpisz kod, żeby wejść.</p>
+    <input id="lock-code" class="lock-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="${APP_CODE.length}" autocomplete="off" aria-label="Kod">
+    <p id="lock-msg" role="alert"></p>
+    <button class="btn" id="lock-btn">Wejdź</button></form>`;
+  $('#lock-form').addEventListener('submit', (ev) => { ev.preventDefault(); tryUnlock(); });
+  $('#lock-code').addEventListener('input', (ev) => { if (ev.target.value.length >= APP_CODE.length) tryUnlock(); });
+  lockTick();
+}
+function tryUnlock() {
+  if (Date.now() < +store.get(LOCK_KEY) || Date.now() < memLockUntil) return;
+  const input = $('#lock-code');
+  if (input.value === APP_CODE) {
+    store.set(UNLOCK_KEY, '1'); memUnlocked = true;
+    $('#lock').hidden = true; $('#lock').innerHTML = '';
+    document.body.classList.remove('locked');
+    render();
+    return;
+  }
+  memLockUntil = Date.now() + LOCK_SECONDS * 1000;
+  store.set(LOCK_KEY, String(memLockUntil));
+  input.value = '';
+  lockTick();
+}
+let memLockUntil = 0;
+function lockTick() {
+  const input = $('#lock-code');
+  if (!input) return;
+  const left = Math.ceil((Math.max(+store.get(LOCK_KEY) || 0, memLockUntil) - Date.now()) / 1000);
+  const wait = left > 0;
+  if (input.disabled !== wait) { input.disabled = $('#lock-btn').disabled = wait; if (!wait) input.focus(); }
+  $('#lock-msg').textContent = wait ? `Błędny kod. Spróbuj ponownie za ${left} s.` : '';
+}
+setInterval(lockTick, 250);
+
 /* ---------- Eksport historii ---------- */
 function download(blob, name) {
   const link = document.createElement('a');
@@ -927,7 +1073,14 @@ const actions = {
   settings() { go('settings'); },
   sel(el) { ui.sel = +el.dataset.i; render(); },
   start(el) { unlockAudio(); startWorkout(el.dataset.day); },
-  resume() { unlockAudio(); go('workout'); },
+  resume() { unlockAudio(); ui.sheet = ui.sheetAnim = true; go('workout'); },
+  'sheet-open'() { unlockAudio(); ui.sheet = ui.sheetAnim = true; render(); },
+  'sheet-close'() { readDraftInputs(); state.active.edit = null; draft = null; ui.sheet = false; render(); },
+  'party-close'() { const p = $('#party'); if (p) p.remove(); },
+  'save-start'() {
+    state.startDate = $('#start-date').value || null;
+    save(); toast(state.startDate ? 'Data startu zapisana' : 'Data startu usunięta'); render();
+  },
   done() { unlockAudio(); completeSet(); },
   finish() { finishWorkout(); },
   step(el) {
@@ -942,12 +1095,12 @@ const actions = {
     if (doneCount(a, id) >= e.sets) return toast('To ćwiczenie jest zrobione. Dotknij serii, aby ją poprawić.');
     a.edit = null;
     a.cur = steps(dayById(a.dayId)).findIndex((s) => s.ex.id === id);
-    draft = null; save(); render(); window.scrollTo(0, 0);
+    draft = null; ui.sheet = ui.sheetAnim = true; save(); render();
   },
   'edit-set'(el) {
     const a = state.active;
     a.edit = { ex: el.dataset.ex, set: +el.dataset.i };
-    draft = null; render(); window.scrollTo(0, 0);
+    draft = null; ui.sheetAnim = !ui.sheet; ui.sheet = true; render();
   },
   'cancel-edit'() { state.active.edit = null; draft = null; render(); },
   'del-set'() {
@@ -1107,5 +1260,5 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => state);
 if (hot && hot.data && Array.isArray(hot.data.sessions) && hot.data.updatedAt > state.updatedAt) state = hot.data;
 if (state.active) ui.view = 'workout';
-render();
+if (isUnlocked()) render(); else showLock();
 syncNow(true);
