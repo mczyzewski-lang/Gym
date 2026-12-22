@@ -267,6 +267,8 @@ function foodRecipes() {
     <div class="dietchips" role="group" aria-label="Filtry przepisów">${DIETS.map(([k, n]) => `<button data-action="food-diet" data-t="${k}" aria-pressed="${f.diet === k}" class="${f.diet === k ? 'on' : ''}">${n}</button>`).join('')}<i></i>${FREE.map(([k, n]) => `<button data-action="food-free" data-t="${k}" aria-pressed="${f.free.includes(k)}" class="${f.free.includes(k) ? 'on' : ''}">${n}</button>`).join('')}</div>
     ${MEALS.map(row).join('')}`;
 }
+// Wartości jednego składnika dla jego gramatury w tym przepisie.
+const ingMacro = (id, g) => { const x = FOOD[id], v = (i) => Math.round(x[i] * g / 100); return `${v(1)} kcal · białko ${v(2)} g · węgl. ${v(3)} g · tłuszcz ${v(4)} g`; };
 function foodRecipe(r) {
   const t = foodTargets(state.food);
   const s = scaleRecipe(r, t), m = macros(s.ing);
@@ -275,7 +277,7 @@ function foodRecipe(r) {
     <div class="card"><p class="eyebrow">${MEALS.find((x) => x[0] === r.meal)[1]} · ${r.min} min · ${r.diet === 'mieso' ? 'mięso' : r.diet === 'ryba' ? 'ryba' : r.vegan ? 'wegańskie' : 'wege'}${FREE.filter(([k]) => k === 'gluten' || k === 'nabial').filter(([k]) => !r.has.includes(k)).map(([, n]) => ' · ' + n.toLowerCase()).join('')} · ${s.scaled ? 'porcja policzona pod Ciebie' : 'porcja standardowa'}</p>${macroRow(m)}
       ${s.scaled ? `<p class="muted small" style="margin-top:8px">Cel na ten posiłek: ${Math.round(s.target.kcal)} kcal i ${Math.round(s.target.p)} g białka.${m.p < s.target.p * 0.9 ? ` Do celu brakuje około ${Math.round(s.target.p - m.p)} g białka. Dołóż trochę więcej głównego źródła białka z tego przepisu.` : ''}</p>` : '<button class="btn ghost" style="margin-top:12px;width:100%" data-action="food-tab" data-t="calc">Dopasuj porcję do siebie</button>'}</div>
     <div class="card"><h2 style="font-size:18px;color:var(--text)">Składniki</h2>
-      <ul class="ingredients">${Object.entries(s.ing).map(([id, g]) => `<li><span>${FOOD[id][0]}</span><b>${amountLabel(id, g)}</b></li>`).join('')}</ul>
+      <ul class="ingredients">${Object.entries(s.ing).map(([id, g]) => `<li><span>${FOOD[id][0]}<small>${ingMacro(id, g)}</small></span><b>${amountLabel(id, g)}</b></li>`).join('')}</ul>
       ${r.extra ? `<p class="muted small" style="margin-top:10px">Do smaku: ${r.extra}.</p>` : ''}</div>
     <div class="card"><h2 style="font-size:18px;color:var(--text)">Przygotowanie</h2><ol class="steps">${r.steps.map((x) => `<li>${x}</li>`).join('')}</ol></div>
     <p class="muted small" style="margin:0 4px 14px">Wartości odżywcze są orientacyjne i zależą od konkretnych produktów. Kasze, ryż i makaron ważone na sucho, mięso i ryby na surowo.</p>`;
