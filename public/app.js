@@ -626,7 +626,7 @@ function logCardio(dayId, cardio) {
 function go(view) {
   ui.view = view;
   if (view === 'plan' || view === 'path' || view === 'progress' || view === 'food') ui.tab = view;
-  if (view !== 'food') ui.recipe = null;
+  if (typeof closeRecipe === 'function') closeRecipe();
   ui.tip = null;
   render();
   window.scrollTo(0, 0);

@@ -248,21 +248,24 @@ const macroRow = (m) => `<div class="macros"><span><b>${Math.round(m.kcal)}</b> 
 const foodImg = (r) => `<div class="food-img" data-diet="${r.diet}"><img src="img/food/${r.id}.jpg" alt="" loading="lazy" onerror="this.remove()"></div>`;
 function foodRecipes() {
   const t = foodTargets(state.food);
-  const meal = ui.foodMeal || 's', diet = ui.foodDiet || 'all';
-  const list = RECIPES.filter((r) => r.meal === meal && (diet === 'all' || r.diet === diet));
-  const share = MEALS.find((m) => m[0] === meal)[2];
+  const diet = ui.foodDiet || 'all';
   const head = t
-    ? `<div class="card tint" data-color="orange"><p class="eyebrow" style="color:var(--acc)">Policzone pod Ciebie</p><p style="margin-top:6px">${MEALS.find((m) => m[0] === meal)[1]}: około <b>${Math.round(t.kcal * share / 10) * 10} kcal</b> i <b>${Math.round(t.p * share)} g białka</b>. Gramatury w przepisach są już przeliczone.</p></div>`
+    ? `<div class="card tint" data-color="orange"><p class="eyebrow" style="color:var(--acc)">Policzone pod Ciebie</p><p style="margin-top:6px">Twój dzień: <b>${t.kcal} kcal</b> i <b>${t.p} g białka</b>. Wybierz po jednym przepisie z każdego rzędu. Gramatury są już przeliczone.</p></div>`
     : `<div class="card tint" data-color="orange"><p>Przepisy pokazują porcje standardowe. Policz swoje zapotrzebowanie, a gramatury dopasują się do Ciebie.</p><button class="btn" style="margin-top:12px" data-action="food-tab" data-t="calc">Policz zapotrzebowanie</button></div>`;
+  const row = ([k, name, share]) => {
+    const list = RECIPES.filter((r) => r.meal === k && (diet === 'all' || r.diet === diet));
+    const goal = t ? `około ${Math.round(t.kcal * share / 10) * 10} kcal · ${Math.round(t.p * share)} g białka` : `${list.length} przepisów`;
+    return `<section class="mealrow"><div class="row spread mealhead"><h2>${name}</h2><span class="eyebrow">${goal}</span></div>
+      <div class="slider" tabindex="0" role="group" aria-label="${name}: przepisy, przewiń w bok">${list.map((r) => { const m = macros(scaleRecipe(r, t).ing); return `<button class="recipe" data-action="recipe" data-id="${r.id}">${foodImg(r)}<span class="recipe-body"><b>${r.name}</b><small>${r.min} min · ${Math.round(m.kcal)} kcal · ${Math.round(m.p)} g białka</small></span></button>`; }).join('') || '<p class="muted" style="padding:12px 4px">Brak przepisów w tym filtrze.</p>'}</div></section>`;
+  };
   return `${head}
-    <div class="seg mealtabs">${MEALS.map(([k, n]) => `<button data-action="food-meal" data-t="${k}" class="${meal === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     <div class="chips dietchips">${DIETS.map(([k, n]) => `<button data-action="food-diet" data-t="${k}" class="${diet === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-    <div class="recipes">${list.map((r) => { const m = macros(scaleRecipe(r, t).ing); return `<button class="recipe" data-action="recipe" data-id="${r.id}">${foodImg(r)}<span class="recipe-body"><b>${r.name}</b><small>${r.min} min · ${Math.round(m.kcal)} kcal · ${Math.round(m.p)} g białka</small></span></button>`; }).join('') || '<p class="muted" style="padding:12px 4px">Brak przepisów w tym filtrze.</p>'}</div>`;
+    ${MEALS.map(row).join('')}`;
 }
 function foodRecipe(r) {
   const t = foodTargets(state.food);
   const s = scaleRecipe(r, t), m = macros(s.ing);
-  return `<div class="top"><button class="icon-btn" data-action="recipe-close" aria-label="Wróć do przepisów">‹</button><h1 style="font-size:21px">${r.name}</h1></div>
+  return `<div class="rmodal-head"><h2 id="rmodal-title">${r.name}</h2><button class="icon-btn" data-action="recipe-close" aria-label="Zamknij przepis">✕</button></div>
     ${foodImg(r)}
     <div class="card"><p class="eyebrow">${MEALS.find((x) => x[0] === r.meal)[1]} · ${r.min} min · ${s.scaled ? 'porcja policzona pod Ciebie' : 'porcja standardowa'}</p>${macroRow(m)}
       ${s.scaled ? `<p class="muted small" style="margin-top:8px">Cel na ten posiłek: ${Math.round(s.target.kcal)} kcal i ${Math.round(s.target.p)} g białka.${m.p < s.target.p * 0.9 ? ` Do celu brakuje około ${Math.round(s.target.p - m.p)} g białka. Dołóż np. ${Math.round((s.target.p - m.p) / 0.11 / 10) * 10} g skyru.` : ''}</p>` : '<button class="btn ghost" style="margin-top:12px;width:100%" data-action="food-tab" data-t="calc">Dopasuj porcję do siebie</button>'}</div>
@@ -295,7 +298,6 @@ function foodCalc() {
     <p class="muted small" style="margin:0 4px 14px">Wynik to szacunek ze wzoru Mifflina-St Jeora. Obserwuj wagę przez 2–3 tygodnie: jeśli nie zmienia się zgodnie z celem, dodaj albo odejmij 100–200 kcal.</p>`;
 }
 function viewFood() {
-  if (ui.recipe) { const r = RECIPES.find((x) => x.id === ui.recipe); if (r) return foodRecipe(r); }
   const tab = ui.foodTab || 'learn';
   return `<div class="top"><div class="hello"><p>${esc(USER)}</p><h1>Jedzenie</h1></div><button class="icon-btn" data-action="settings" aria-label="Ustawienia">⚙</button></div>
     <div class="seg subtabs" role="tablist">${[['learn', 'Podstawy'], ['recipes', 'Przepisy'], ['calc', 'Kalkulator']].map(([k, n]) => `<button role="tab" aria-selected="${tab === k}" data-action="food-tab" data-t="${k}" class="${tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
@@ -306,12 +308,23 @@ function readCalc() {
   for (const k of ['age', 'h', 'w']) { const el = document.getElementById('fc-' + k); if (el) f[k] = parseFloat(String(el.value).replace(',', '.')) || 0; }
   return f;
 }
+function closeRecipe() { const m = document.getElementById('rmodal'); if (m) m.remove(); document.body.classList.remove('rmodal-open'); if (ui.recipeFrom && ui.recipeFrom.isConnected) ui.recipeFrom.focus({ preventScroll: true }); ui.recipeFrom = null; }
+// Przepis otwiera się w oknie nad listą, bez przerysowania widoku, więc rzędy zostają tam, gdzie były przewinięte.
+function openRecipe(id, from) {
+  const r = RECIPES.find((x) => x.id === id); if (!r) return;
+  closeRecipe(); ui.recipeFrom = from || null;
+  const m = document.createElement('div'); m.id = 'rmodal'; m.className = 'rmodal';
+  m.innerHTML = `<div class="rmodal-panel" role="dialog" aria-modal="true" aria-labelledby="rmodal-title" tabindex="-1">${foodRecipe(r)}</div>`;
+  m.addEventListener('click', (e) => { if (e.target === m) closeRecipe(); });
+  m.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeRecipe(); });
+  document.body.appendChild(m); document.body.classList.add('rmodal-open');
+  m.firstChild.focus({ preventScroll: true });
+}
 const FOOD_ACTIONS = {
-  'food-tab'(el) { ui.foodTab = el.dataset.t; ui.recipe = null; render(); window.scrollTo(0, 0); },
-  'food-meal'(el) { ui.foodMeal = el.dataset.t; render(); },
+  'food-tab'(el) { closeRecipe(); ui.foodTab = el.dataset.t; render(); window.scrollTo(0, 0); },
   'food-diet'(el) { ui.foodDiet = el.dataset.t; render(); },
-  recipe(el) { ui.recipeScroll = window.scrollY; ui.recipe = el.dataset.id; render(); window.scrollTo(0, 0); },
-  'recipe-close'() { ui.recipe = null; render(); window.scrollTo(0, ui.recipeScroll || 0); },
+  recipe(el) { openRecipe(el.dataset.id, el); },
+  'recipe-close'() { closeRecipe(); },
   'fc-set'(el) { const f = readCalc(); f[el.dataset.k] = el.dataset.k === 'act' ? +el.dataset.v : el.dataset.v; state.food = f; save(); render(); },
   'fc-save'() {
     const f = readCalc();

@@ -535,3 +535,25 @@ body.locked #view, body.locked #tabs { display: none; }
 .opt small { display: block; color: var(--muted); font-weight: 700; font-size: 13px; margin-top: 2px; }
 .opt.on small { color: inherit; opacity: .8; }
 .btn:disabled { opacity: .45; box-shadow: none; }
+
+/* ---------- Przepisy: rzędy na cały dzień i okno przepisu ---------- */
+.mealrow { margin-bottom: 18px; }
+.mealhead { margin: 0 2px 10px; align-items: baseline; }
+.mealhead h2 { font-size: 20px; color: var(--text); }
+.slider { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 16px; margin: 0 -16px; padding: 2px 16px 10px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.slider::-webkit-scrollbar { display: none; }
+.slider:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; border-radius: 18px; }
+.slider .recipe { flex: 0 0 44%; max-width: 220px; scroll-snap-align: start; }
+.slider .recipe-body { padding: 8px 10px 10px; }
+.slider .recipe-body b { font-size: 14px; }
+.slider .recipe-body small { font-size: 12px; }
+.mealrow { margin-bottom: 10px; }
+.rmodal { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; justify-content: center; animation: rmfade .2s ease-out; }
+.rmodal-panel { width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); border-radius: 24px 24px 0 0; border: 2px solid var(--line); border-bottom: 0; padding: 14px 16px calc(20px + env(safe-area-inset-bottom)); animation: rmup .25s cubic-bezier(.2,.8,.2,1); outline: none; }
+.rmodal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: -14px; margin: -14px -16px 12px; padding: 14px 16px 10px; background: var(--bg); z-index: 1; border-radius: 24px 24px 0 0; }
+.rmodal-head h2 { font-size: 20px; line-height: 1.2; color: var(--text); }
+.rmodal-panel > .food-img { border-radius: 18px; margin-bottom: 14px; aspect-ratio: 16 / 10; }
+body.rmodal-open { overflow: hidden; }
+@keyframes rmfade { from { opacity: 0; } }
+@keyframes rmup { from { transform: translateY(40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rmodal, .rmodal-panel { animation: none; } }
