@@ -61,7 +61,7 @@ function logoBell(size = 512) {
   glow.position.set(0, -0.2, -0.5); group.add(glow);
   // iskry lecące w górę
   const N = 70, pos = new Float32Array(N * 3), seed = Array.from({ length: N }, () => [Math.random(), Math.random(), Math.random(), Math.random()]);
-  const col = new Float32Array(N * 3); seed.forEach((s, n) => new T.Color(LOGO_COLORS[2 + (n % 2)]).toArray(col, n * 3));
+  const col = new Float32Array(N * 3), base = seed.map((s, n) => new T.Color(LOGO_COLORS[2 + (n % 2)]));
   const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pos, 3)); pg.setAttribute('color', new T.BufferAttribute(col, 3));
   const pm = new T.PointsMaterial({ size: 0.07, vertexColors: true, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false });
   group.add(new T.Points(pg, pm));
@@ -75,8 +75,10 @@ function logoBell(size = 512) {
     glow.material.opacity = Math.min(1, t / 0.8) * (0.85 + 0.15 * Math.sin(t * 11));
     pm.opacity = Math.min(1, Math.max(0, (t - 0.4) / 0.4));
     for (let n = 0; n < N; n++) { const s = seed[n], life = ((t * (0.35 + s[2] * 0.5) + s[3]) % 1);
-      pos[n * 3] = (s[0] - 0.5) * 2.2 * (1 - life * 0.5) + Math.sin(t * 3 + s[1] * 9) * 0.12; pos[n * 3 + 1] = -0.9 + life * 3.6; pos[n * 3 + 2] = s[1] * 0.9; }
-    pg.attributes.position.needsUpdate = true;
+      pos[n * 3] = (s[0] - 0.5) * 2.2 * (1 - life * 0.5) + Math.sin(t * 3 + s[1] * 9) * 0.12; pos[n * 3 + 1] = -0.9 + life * (1.9 + s[0] * 0.9); pos[n * 3 + 2] = s[1] * 0.9;
+      const f = Math.min(1, life * 6) * Math.pow(1 - life, 1.6); // iskra gaśnie, zanim doleci do krawędzi
+      col[n * 3] = base[n].r * f; col[n * 3 + 1] = base[n].g * f; col[n * 3 + 2] = base[n].b * f; }
+    pg.attributes.position.needsUpdate = true; pg.attributes.color.needsUpdate = true;
     group.rotation.y = Math.sin(t * 1.3) * 0.22 * Math.min(1, t); group.rotation.x = Math.sin(t * 0.9) * 0.06;
     gl.render(scene, cam);
     if (t > 2.6) close();

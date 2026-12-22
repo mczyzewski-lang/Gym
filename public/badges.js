@@ -200,3 +200,40 @@ async function badgeShow(items, unlock, onBeep) {
   el._next = () => { if (++i < items.length) play(items[i]); else { if (stop) stop(); if (gl) { gl.dispose(); gl.forceContextLoss(); } el.remove(); } };
   play(items[0]);
 }
+
+/* ---------- iskry: żarzące się drobiny w kolorach logo, zamiast (albo obok) konfetti ---------- */
+const SPARKS = { list: [], cv: null, raf: 0 };
+function sparks(x, y, opt = {}) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const { count = 26, power = 1, spread = Math.PI * 2, dir = -Math.PI / 2 } = opt;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (!SPARKS.cv || !SPARKS.cv.isConnected) {
+    SPARKS.cv = document.createElement('canvas'); SPARKS.cv.id = 'sparks'; document.body.appendChild(SPARKS.cv);
+  }
+  const cv = SPARKS.cv;
+  if (cv.width !== Math.round(innerWidth * dpr)) { cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); }
+  const colors = ['#ffd23f', '#ff9f1a', '#ff7a1a', '#ff6bd6', '#fff3b0'];
+  for (let i = 0; i < count; i++) {
+    const a = dir + (Math.random() - 0.5) * spread, v = (2 + Math.random() * 7) * power;
+    SPARKS.list.push({ x, y, px: x, py: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 0.6 + Math.random() * 0.9, r: 1 + Math.random() * 1.8, c: colors[i % colors.length], w: Math.random() * 6.28 });
+  }
+  if (SPARKS.raf) return;
+  const ctx = cv.getContext('2d'); let last = performance.now();
+  SPARKS.raf = requestAnimationFrame(function frame(now) {
+    const dt = Math.min(0.04, (now - last) / 1000); last = now;
+    ctx.clearRect(0, 0, cv.width, cv.height); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    SPARKS.list = SPARKS.list.filter((p) => (p.life += dt) < p.max);
+    for (const p of SPARKS.list) {
+      p.px = p.x; p.py = p.y;
+      p.vx *= 0.94; p.vy = p.vy * 0.94 - 5 * dt + 2.5 * dt * (p.life / p.max); // najpierw wybuch, potem żar unosi się w górę
+      p.x += p.vx + Math.sin(now / 130 + p.w) * 0.35; p.y += p.vy;
+      const f = Math.pow(1 - p.life / p.max, 1.4) * (0.75 + 0.25 * Math.sin(now / 40 + p.w));
+      ctx.globalAlpha = f; ctx.strokeStyle = ctx.fillStyle = p.c; ctx.shadowColor = p.c; ctx.shadowBlur = 10 * dpr;
+      ctx.lineWidth = p.r * dpr; ctx.beginPath(); ctx.moveTo(p.px * dpr, p.py * dpr); ctx.lineTo(p.x * dpr, p.y * dpr); ctx.stroke();
+      ctx.globalAlpha = f * 0.9; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x * dpr, p.y * dpr, p.r * 0.45 * dpr, 0, 6.28); ctx.fill();
+    }
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'source-over';
+    if (SPARKS.list.length) SPARKS.raf = requestAnimationFrame(frame); else { SPARKS.raf = 0; ctx.clearRect(0, 0, cv.width, cv.height); }
+  });
+}
+const sparksAt = (el, opt) => { if (!el) return; const r = el.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, opt); };

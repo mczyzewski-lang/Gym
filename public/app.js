@@ -466,6 +466,7 @@ async function finishWorkout() {
   draft = null;
   save();
   go(ui.summary ? 'summary' : 'plan');
+  if (ui.summary) [150, 500].forEach((ms) => setTimeout(() => sparksAt($('.summary .medal'), { count: 70, power: 1.8 }), ms));
   if (ui.summary && ui.summary.badges.length) { const ids = ui.summary.badges; setTimeout(() => showUnlocks(ids), 900); }
 }
 
@@ -496,6 +497,7 @@ function logCardio(dayId, cardio) {
   const ids = earnedBadges().filter((x) => !had.includes(x.id)).map((x) => x.id);
   if (ids.length) setTimeout(() => showUnlocks(ids), 700);
   toast(`Zapisane · ${game().streak} z rzędu`);
+  sparks(innerWidth / 2, innerHeight * 0.55, { count: 70, power: 1.6 });
 }
 
 /* ---------- Nawigacja i render ---------- */
@@ -1066,6 +1068,7 @@ function celebrate(names) {
   if (img) img.onerror = () => { el.querySelector('.party-media').innerHTML = scene; };
   [660, 880, 1320].forEach((f, i) => setTimeout(() => beep(1, f), i * 140));
   confetti(el.querySelector('canvas'));
+  [0, 220, 480].forEach((ms, i) => setTimeout(() => sparks(innerWidth * [0.5, 0.25, 0.75][i], innerHeight * 0.42, { count: 60, power: 1.7 }), ms));
 }
 function confetti(cv) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1182,7 +1185,7 @@ const actions = {
     state.startDate = $('#start-date').value || null;
     save(); toast(state.startDate ? 'Data startu zapisana' : 'Data startu usunięta'); render();
   },
-  done() { unlockAudio(); completeSet(); },
+  done(el) { unlockAudio(); const old = el.getBoundingClientRect(); completeSet(); const r = ($('[data-action=done]') || { getBoundingClientRect: () => old }).getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, { count: 34, power: 1.1 }); },
   finish() { finishWorkout(); },
   step(el) {
     readDraftInputs();
