@@ -32,6 +32,10 @@ const DAYS = [
 const DOW = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'];
 const DOW_FULL = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota', 'Niedziela'];
 const GOAL_EX = 'pullup-over';
+// Ćwiczenia kluczowe dla rozwoju partii: tych nie pomijamy, nawet gdy brakuje czasu.
+const KEY_EX = new Set(['pullup-over', 'incline-db', 'seated-row', 'ohp-machine', 'pullup-neutral', 'bench', 'chest-row', 'leg-press', 'hip-thrust', 'leg-curl']);
+const KEY_FLAME = `<svg class="keyflame" viewBox="100 20 330 400" role="img" aria-label="Kluczowe ćwiczenie">${LOGO_COLORS.map((c, i) => `<path fill="${c}" transform="translate(${256 + LOGO_DX[i]} 404) scale(${LOGO_SCALES[i]}) translate(-256 -404)" d="${LOGO_FLAME}"/>`).join('')}</svg>`;
+const keyMark = (e) => (KEY_EX.has(e.id) ? KEY_FLAME : '');
 const GOAL_REPS = 12;
 
 // Plan wakacyjny: obwód bez siłowni, dostępny w czasie przerwy typu "wakacje".
@@ -537,7 +541,7 @@ function planStrength(day, dates) {
       const lastTxt = last ? `Ostatnio ${fmtDate(last.date)}: ${last.sets.map(fmtSetShort).join(' · ')}` : 'Brak zapisów';
       return `<button class="ex" data-action="open-ex" data-ex="${e.id}">
         <span class="thumb-wrap"><img class="thumb" src="img/${e.id}-1.jpg" alt="" loading="lazy">${pair ? `<span class="badge">${'AB'[k]}</span>` : ''}</span>
-        <span class="name">${e.name}<small>${lastTxt}</small></span>
+        <span class="name"><span>${e.name}${keyMark(e)}</span><small>${lastTxt}</small></span>
         <span class="target">${target(e)}<small>${b.circuit ? (k < b.ex.length - 1 ? 'przerwa ' + b.betweenLabel : 'po rundzie ' + b.restLabel) : !pair || k === 1 ? 'przerwa ' + b.restLabel : 'bez przerwy'}</small></span></button>`;
     }).join('');
     return pair ? `<div class="pair">${inner}</div>` : inner;
@@ -549,6 +553,7 @@ function planStrength(day, dates) {
   return `<div class="card" data-color="${day.color}">
     <div class="row spread"><h2>${day.name}</h2><span class="eyebrow">${vac ? `Wakacje · ${vacGot} z ${VAC_PER_WEEK} w tym tyg.` : DOW_FULL[day.dow - 1] + (done ? ' · zrobione ✓' : '')}</span></div>
     ${!vac && state.startDate && state.startDate <= today() && game().weekNo <= 2 ? `<p class="small" style="margin-top:6px;color:var(--gold);font-weight:800">Tydzień ${game().weekNo} z 2 na powrót: po 2 serie, z zapasem 3 powtórzeń.</p>` : ''}
+    ${vac ? '' : `<p class="muted small keylegend">${KEY_FLAME} kluczowe ćwiczenie – nie pomijaj</p>`}
     ${vac ? '<p class="muted small" style="margin-top:6px">2 rundy, 12–15 min, np. poniedziałek i czwartek. Zacznij od 2 minut marszu w miejscu, krążeń ramion i kilku przysiadów. Zostaw 2 powtórzenia w zapasie.</p>' : ''}
     <div class="ex-list">${rows}</div>
     <button class="btn" data-action="${isActive ? 'resume' : 'start'}" data-day="${day.id}">${isActive ? 'Wróć do treningu' : done ? 'Zrób jeszcze raz' : 'Zacznij trening'}</button>
@@ -635,7 +640,7 @@ function viewWorkout() {
       const cur = t && t.ex.id === e.id, fin = sets.length >= e.sets;
       return `<div class="ex ${cur ? 'cur' : ''} ${fin ? 'fin' : ''}" data-action="jump" data-ex="${e.id}" role="button">
         <span class="thumb-wrap"><img class="thumb" src="img/${e.id}-1.jpg" alt="" loading="lazy">${pair ? `<span class="badge">${'AB'[k]}</span>` : ''}</span>
-        <span class="name">${e.name}<div class="chips">${chips}</div></span>${fin ? `<span class="tick">${ICON.check}</span>` : '<span class="chev">›</span>'}</div>`;
+        <span class="name"><span>${e.name}${keyMark(e)}</span><div class="chips">${chips}</div></span>${fin ? `<span class="tick">${ICON.check}</span>` : '<span class="chev">›</span>'}</div>`;
     }).join('');
     return pair ? `<div class="pair">${inner}</div>` : inner;
   }).join('');
