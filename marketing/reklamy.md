@@ -225,3 +225,57 @@ W aplikacji masz plan z naciskiem na pośladki i uda, zdjęcie do każdego ćwic
 - **Hook 59** (tłuszcz w dół i mięśnie w górę naraz) dotyczy głównie początkujących. Nie rozciągaj go na wszystkich.
 - **Bez obietnic wyniku.** Ile kto schudnie, zależy od tego, czy trzyma deficyt. Aplikacja liczy i przypomina, nie gwarantuje.
 - **Reklamy o odchudzaniu** na Mecie trzeba kierować do osób 18+.
+
+---
+
+# Część 3: „Jestem zmęczony naciąganiem ludzi na treningi personalne"
+
+Kąt: wyznanie trenera, który mówi wprost, jak działa sprzedaż treningów personalnych. Pasuje do zdjęć z koszulką „Trener" (folder `marketing/trenerzy/`). Link: `/start/?k=trener` albo `/start/?k=sekret`.
+
+## M. Wyznanie: „mam dość"
+
+66. Jestem trenerem i mam dość wciskania ludziom treningów personalnych.
+67. Zmęczyło mnie przekonywanie ludzi, że beze mnie nie dadzą rady. Dadzą.
+68. Przez lata sprzedawałem pakiety po 12 treningów. Większości z tych ludzi wystarczyłaby kartka z planem.
+69. Mam dość udawania, że Twój plan musi być skomplikowany, żebyś chciał za niego płacić.
+70. Powiem coś, za co koledzy z branży mnie nie polubią: w pierwszym roku nie jestem Ci potrzebny.
+71. Nie chcę już nikogo namawiać na kolejny pakiet. Wolę dać Ci plan i zejść z drogi.
+
+## N. Kulisy sprzedaży: „jak to wygląda od środka"
+
+72. Darmowy trening próbny to nie prezent. To rozmowa sprzedażowa w dresie.
+73. Wiesz, czemu trener co tydzień zmienia Ci ćwiczenia? Bo gdyby były te same, zapytałbyś, za co płacisz.
+74. „Bez trenera zrobisz sobie krzywdę". Tym zdaniem sprzedaje się najwięcej pakietów.
+75. Na szkoleniu sprzedażowym uczą nas jednego: klient ma uwierzyć, że sam sobie nie poradzi.
+76. Trener zarabia, kiedy wracasz. Nie wtedy, kiedy się usamodzielniasz.
+77. Trzy zdania, po których poznasz, że trener właśnie Ci coś sprzedaje.
+
+## O. Uczciwa wersja: „komu trener się przyda, a komu nie"
+
+78. Jestem trenerem i powiem Ci, kiedy naprawdę warto mi zapłacić. Krótka lista.
+79. Trener przyda Ci się na dwa, trzy spotkania, żeby ustawić technikę. Nie na dwa lata.
+80. Gdybym miał zaczynać od zera, nie brałbym trenera. Wziąłbym prosty plan i pilnował trzech rzeczy.
+81. Najlepsze, co trener może dla Ciebie zrobić, to sprawić, że przestaniesz go potrzebować.
+82. Ile kosztuje rok z trenerem, a ile rok z planem, który robi to samo? Policzyłem.
+
+## Body 6: wyznanie (do grup M, N, O)
+
+**[hook]**
+
+Prawda jest taka, że w pierwszym roku na siłowni prawie każdy rośnie i chudnie na tym samym: kilkunastu podstawowych ćwiczeniach, dokładaniu ciężaru i jedzeniu z policzonym białkiem. Nie ma w tym nic tajemnego. Trudne jest tylko jedno: przychodzić przez dwanaście miesięcy.
+
+Do tego nie trzeba człowieka za 150 zł za godzinę. Trzeba planu, który ktoś Ci ułożył, i czegoś, co nie pozwoli Ci odpuścić.
+
+Dlatego zamiast kolejnego pakietu jest aplikacja. Odpowiadasz na dwa pytania, dostajesz plan na cały tydzień ze zdjęciami ćwiczeń, kalkulator kalorii i przepisy z Twoimi gramaturami. Seria dni i odznaki pilnują, żebyś wracał.
+
+9 zł za pierwszy miesiąc, potem 49 zł. Mniej niż jeden trening personalny.
+
+**CTA:** Weź plan zamiast pakietu · Zacznij za 9 zł
+
+## Na co uważać w tej części
+
+- **To są wypowiedzi w pierwszej osobie trenera.** Jeśli nie jesteś trenerem i reklamę „mówi" postać z wygenerowanego zdjęcia, to jest zmyślone świadectwo. W Polsce podchodzi to pod nieuczciwą praktykę rynkową (podawanie się za kogoś, kim się nie jest), a Meta i TikTok wymagają oznaczania realistycznych postaci stworzonych przez AI.
+- **Bezpieczne wyjścia:** niech mówi to prawdziwy trener, z którym się dogadasz (twarz i nazwisko), albo przepisz hooki na trzecią osobę („Trenerzy rzadko mówią to głośno: …") i używaj zdjęć jako ilustracji z oznaczeniem AI.
+- **Hooki 68, 75 i 82** zawierają konkretne twierdzenia („przez lata sprzedawałem", „na szkoleniu uczą nas", „policzyłem"). Zostaw je tylko, jeśli są prawdą o osobie, która je wypowiada.
+- **Kwota 150 zł za godzinę** w body jest orientacyjna. Sprawdź stawki w swoim mieście.
+- **Grupa N uderza w całą branżę.** Daje zasięg, ale ściągnie komentarze trenerów. Grupa O jest najbezpieczniejsza i najbardziej wiarygodna.
