@@ -639,7 +639,8 @@ function viewSummary() {
 function viewPath() {
   const g = game();
   const todayIdx = (new Date().getDay() + 6) % 7;
-  const cur = weekDates(), nxt = weekDates(new Date(cur[6].getFullYear(), cur[6].getMonth(), cur[6].getDate() + 1));
+  const cur = weekDates();
+  const weekAt = (off) => weekDates(new Date(cur[0].getFullYear(), cur[0].getMonth(), cur[0].getDate() + 7 * off));
   const pausedIn = (dates, done) => (d) => !done.has(d.id) && breakOn(isoDate(dates[d.dow - 1]));
   const paused = pausedIn(cur, g.done);
   const pending = DAYS.filter((d) => !g.done.has(d.id) && !paused(d));
@@ -664,17 +665,18 @@ function viewPath() {
 
   const OFF = [0, -46, -66, -46, 0];
   const nextUp = todays || pending[0];
-  const unit = (no, locked) => {
+  const unit = (off) => {
+    const locked = off > 0, no = g.weekNo + off, dates = weekAt(off), side = off % 2 ? -1 : 1;
     const done = locked ? new Set() : g.done;
-    const isPaused = pausedIn(locked ? nxt : cur, done);
+    const isPaused = pausedIn(dates, done);
     const nodes = DAYS.map((d, i) => {
       const ok = done.has(d.id), br = isPaused(d), cur = !locked && nextUp === d;
       const cls = ok ? 'done' : br ? 'paused' : locked ? 'locked' : cur ? 'cur' : 'open';
       const inner = `${cur ? '<span class="bubble">Start</span>' : ''}<span class="disc">${ok ? ICON.check : br ? ICON.pause : DOW[d.dow - 1]}</span><span class="cap">${br ? `${d.name} · ${BREAK_TYPES[br.type].toLowerCase()}` : d.name}</span>`;
-      return `<div class="node ${cls}" data-color="${d.color}" style="transform:translateX(${OFF[i]}px)">
+      return `<div class="node ${cls}" data-color="${d.color}" style="transform:translateX(${OFF[i] * side}px)">
         ${locked ? `<div class="hit">${inner}</div>` : `<button class="hit" data-action="node" data-i="${d.dow - 1}" aria-label="${d.name}${ok ? ', zrobione' : ''}">${inner}</button>`}</div>`;
     }).join('');
-    const need = locked ? vacNeed(nxt[0]) : g.vacNeed, got = locked ? 0 : g.vacGot;
+    const need = locked ? vacNeed(dates[0]) : g.vacNeed, got = locked ? 0 : g.vacGot;
     const vacNodes = Array.from({ length: Math.max(need, got) }, (_, i) => {
       const ok = i < got;
       const inner = `<span class="disc">${ok ? ICON.check : 'MIN'}</span><span class="cap">Minimum bez siłowni ${i + 1}</span>`;
@@ -682,8 +684,8 @@ function viewPath() {
         ${locked ? `<div class="hit">${inner}</div>` : `<button class="hit" data-action="vac-node">${inner}</button>`}</div>`;
     }).join('');
     const full = !locked && g.done.size === DAYS.length;
-    return `<div class="unit ${locked ? 'locked' : ''}"><div class="unit-head"><div><p class="eyebrow">Tydzień ${no}</p><b>${locked ? 'Następny tydzień' : `${g.done.size} z 5 treningów`}</b></div>${locked ? '' : `<span>${full ? '5/5' : 'w toku'}</span>`}</div>
-      ${nodes}${vacNodes}<div class="node chest ${full ? 'done' : 'locked'}" style="transform:translateX(46px)"><div class="hit"><span class="disc">5/5</span><span class="cap">${full ? 'Pełny tydzień' : 'Nagroda za pełny tydzień'}</span></div></div></div>`;
+    return `<div class="unit ${locked ? 'locked' : ''}"><div class="unit-head"><div><p class="eyebrow">Tydzień ${no}</p><b>${locked ? `${fmtDate(isoDate(dates[0]))} – ${fmtDate(isoDate(dates[6]))}` : `${g.done.size} z 5 treningów`}</b></div>${locked ? '' : `<span>${full ? '5/5' : 'w toku'}</span>`}</div>
+      ${nodes}${vacNodes}<div class="node chest ${full ? 'done' : 'locked'}" style="transform:translateX(${46 * side}px)"><div class="hit"><span class="disc">5/5</span><span class="cap">${full ? 'Pełny tydzień' : 'Nagroda za pełny tydzień'}</span></div></div></div>`;
   };
 
   const badges = BADGES.map((b) => {
@@ -691,11 +693,15 @@ function viewPath() {
     return `<div class="badges" data-color="${b.color}"><div class="row spread"><b>${b.title}</b><span class="muted small">${nxt ? `masz ${have} · następna za ${nxt - have}` : 'komplet'}</span></div>
       <div class="medals">${b.levels.map((n) => `<span class="medal ${have >= n ? 'on' : ''}" role="img" aria-label="${b.name(n)}${have >= n ? ', zdobyta' : ', do zdobycia'}">${n}</span>`).join('')}</div></div>`;
   }).join('');
+  const onBadges = ui.pathTab === 'badges';
   const count = earnedBadges(g).length, all = BADGES.reduce((n, b) => n + b.levels.length, 0);
 
   return `<div class="top"><div class="hello"><p>${USER}</p><h1>Ścieżka</h1></div><button class="icon-btn" data-action="settings" aria-label="Ustawienia">⚙</button></div>
-    ${head}${unit(g.weekNo, false)}${unit(g.weekNo + 1, true)}
-    <div class="card"><div class="row spread"><h2 style="font-size:20px;color:var(--text)">Odznaki</h2><span class="stat" style="color:var(--gold)">${count}/${all}</span></div>${badges}</div>`;
+    <div class="seg subtabs" role="tablist"><button role="tab" aria-selected="${!onBadges}" data-action="path-tab" data-t="path" class="${onBadges ? '' : 'on'}">Ścieżka</button>
+      <button role="tab" aria-selected="${onBadges}" data-action="path-tab" data-t="badges" class="${onBadges ? 'on' : ''}">Odznaki ${count}/${all}</button></div>
+    ${onBadges
+      ? `<div class="card"><div class="row spread"><h2 style="font-size:20px;color:var(--text)">Odznaki</h2><span class="stat" style="color:var(--gold)">${count}/${all}</span></div>${badges}</div>`
+      : head + [0, 1, 2, 3, 4, 5].map(unit).join('') + '<p class="muted small" style="text-align:center;margin-bottom:10px">Kolejne tygodnie pojawią się tutaj same.</p>'}`;
 }
 
 function viewBreak() {
@@ -1131,6 +1137,7 @@ const actions = {
   'summary-done'() { ui.summary = null; go('path'); },
   node(el) { ui.sel = +el.dataset.i; go('plan'); },
   'open-break'() { go('break'); },
+  'path-tab'(el) { ui.pathTab = el.dataset.t; render(); window.scrollTo(0, 0); },
   'vac-node'() {
     const dates = weekDates(), t = (new Date().getDay() + 6) % 7;
     const inVac = (i) => (breakOn(isoDate(dates[i])) || {}).type === 'wakacje';
