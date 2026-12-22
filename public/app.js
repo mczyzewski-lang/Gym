@@ -322,7 +322,26 @@ function unlockAudio() {
   try {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
     if (audio.state === 'suspended') audio.resume();
+    loadSfx();
   } catch {}
+}
+// Efekty dźwiękowe (pliki w public/sfx, wygenerowane w ElevenLabs). Web Audio gra także chwilę po stuknięciu,
+// a zwykły <audio> jest zapasem tam, gdzie plików nie da się pobrać do pamięci.
+const SFX = { names: ['set', 'exercise', 'neon', 'badge', 'workout'], buf: {}, vol: { set: 0.7, exercise: 0.8, neon: 0.7, badge: 0.9, workout: 0.9 }, loading: false };
+const soundOn = () => store.get('gym.sound') !== 'off';
+function loadSfx() {
+  if (SFX.loading || !audio) return;
+  SFX.loading = true;
+  SFX.names.forEach((n) => fetch(`sfx/${n}.mp3`).then((r) => r.arrayBuffer()).then((b) => audio.decodeAudioData(b)).then((b) => { SFX.buf[n] = b; }).catch(() => {}));
+}
+function sfx(name) {
+  if (!soundOn()) return;
+  try {
+    if (audio && SFX.buf[name]) {
+      const src = audio.createBufferSource(), g = audio.createGain();
+      src.buffer = SFX.buf[name]; g.gain.value = SFX.vol[name]; src.connect(g).connect(audio.destination); src.start();
+    } else { const a = new Audio(`sfx/${name}.mp3`); a.volume = SFX.vol[name]; a.play().catch(() => {}); loadSfx(); }
+  } catch (e) { /* dźwięk nie jest krytyczny */ }
 }
 function beep(times = 2, freq = 880) {
   if (navigator.vibrate) navigator.vibrate(times > 1 ? [200, 100, 200] : 150);
@@ -466,8 +485,9 @@ async function finishWorkout() {
   draft = null;
   save();
   go(ui.summary ? 'summary' : 'plan');
+  if (ui.summary) { $('#party') && $('#party').remove(); sfx('workout'); }
   if (ui.summary) setTimeout(() => sparksAt($('.summary .medal'), { count: 60, power: 1.8 }), 200);
-  if (ui.summary && ui.summary.badges.length) { const ids = ui.summary.badges; setTimeout(() => showUnlocks(ids), 900); }
+  if (ui.summary && ui.summary.badges.length) { const ids = ui.summary.badges; setTimeout(() => showUnlocks(ids), 3200); }
 }
 
 /* ---------- Interwały ---------- */
@@ -498,6 +518,7 @@ function logCardio(dayId, cardio) {
   if (ids.length) setTimeout(() => showUnlocks(ids), 700);
   toast(`Zapisane · ${game().streak} z rzędu`);
   sparks(innerWidth / 2, innerHeight * 0.55, { count: 70, power: 1.6 });
+  sfx('exercise');
 }
 
 /* ---------- Nawigacja i render ---------- */
@@ -725,7 +746,7 @@ function badgeTile(x, isNew) {
 }
 function showUnlocks(ids) {
   const items = allBadges().filter((x) => ids.includes(x.id));
-  if (items.length) badgeShow(items, true, () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(1, f), i * 110)));
+  if (items.length) badgeShow(items, true, () => { sfx('neon'); setTimeout(() => sfx('badge'), 450); });
 }
 
 function viewPath() {
@@ -974,6 +995,10 @@ function viewSettings() {
       <p class="muted small">Od tej daty liczą się tygodnie na ścieżce i ciąg. Dni sprzed startu nie zerują ciągu.</p>
       <input class="set-input" type="date" id="start-date" value="${state.startDate || ''}" aria-label="Data startu treningów">
       <button class="btn ghost" data-action="save-start">Zapisz datę startu</button></div>
+    <div class="card stack"><h2 style="font-size:18px;color:var(--text)">Dźwięki</h2>
+      <p class="muted small">Brawa i fanfary po serii, ćwiczeniu, treningu i przy nowej odznace. Sygnał końca przerwy działa niezależnie.</p>
+      <div class="seg"><button data-action="sound" data-v="on" class="${soundOn() ? 'on' : ''}">Włączone</button><button data-action="sound" data-v="off" class="${soundOn() ? '' : 'on'}">Wyłączone</button></div>
+      <button class="btn ghost" data-action="sound-test">Posłuchaj próbki</button></div>
     <div class="card stack"><h2 style="font-size:18px;color:var(--text)">Instalacja na telefonie</h2>
       <p class="muted small">iPhone: Safari → Udostępnij → „Do ekranu początkowego”. Android: Chrome → menu → „Zainstaluj aplikację”.</p></div>
     ${syncBox}
@@ -1089,7 +1114,7 @@ function celebrate(names) {
   if (!gif) partyScene(el.querySelector('.party-media'));
   const img = el.querySelector('img');
   if (img) img.onerror = () => { el.querySelector('.party-media').innerHTML = scene; };
-  [660, 880, 1320].forEach((f, i) => setTimeout(() => beep(1, f), i * 140));
+  sfx('exercise');
   confetti(el.querySelector('canvas'));
   [0, 260].forEach((ms, i) => setTimeout(() => sparks(innerWidth * [0.35, 0.65][i], innerHeight * 0.4, { count: 45, power: 1.6 }), ms));
 }
@@ -1216,6 +1241,7 @@ const actions = {
     const sets = t && state.active ? state.active.sets[t.ex.id] : null;
     if (before < 0 || !sets || sets.length <= before) return;
     if (navigator.vibrate) navigator.vibrate(25);
+    if (state.active && ui.sheet) sfx('set'); // po ostatniej serii gra już dźwięk całego ćwiczenia
     const btn = $('[data-action=done]'), r = btn ? btn.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight * 0.6, width: 0, height: 0 };
     const pop = document.createElement('div'); pop.className = 'setpop';
     pop.innerHTML = `<span>${ICON.check}</span>Seria ${sets.length} z ${t.ex.sets} · ${fmtSetShort(sets[sets.length - 1])}`;
@@ -1274,6 +1300,8 @@ const actions = {
   'open-break'() { ui.pathTab = 'break'; go('path'); },
   badge(el) { const x = allBadges().find((b) => b.id === el.dataset.id); if (x) badgeShow([x], false); },
   'unlock-next'() { const u = $('#unlock'); if (u && u._next) u._next(); },
+  sound(el) { store.set('gym.sound', el.dataset.v); render(); if (el.dataset.v === 'on') { unlockAudio(); sfx('exercise'); } },
+  'sound-test'() { unlockAudio(); sfx('badge'); },
   'path-tab'(el) { ui.pathTab = el.dataset.t; render(); window.scrollTo(0, 0); },
   'vac-node'() {
     const dates = weekDates(), t = (new Date().getDay() + 6) % 7;

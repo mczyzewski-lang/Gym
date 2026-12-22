@@ -37,3 +37,4 @@ Plan jest na początku pliku `public/app.js` (tablica `DAYS`). Po zmianie plikó
 
 Zdjęcia ćwiczeń pochodzą z [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (domena publiczna, Unlicense). Czcionka Nunito jest na licencji SIL Open Font License 1.1.
 - Animacja 3D odznak: three.js (licencja MIT), plik `public/vendor/three.module.min.js`.
+- Efekty dźwiękowe w `public/sfx` wygenerowane w ElevenLabs (Sound Effects).
