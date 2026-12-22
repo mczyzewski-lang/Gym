@@ -71,7 +71,7 @@ function badgeSvg(x, on, cls = '') {
 }
 
 /* ---------- tekstury do 3D ---------- */
-function badgeCanvas(x, layer, size = 768) {
+function badgeCanvas(x, layer, size = 512) {
   const a = BADGE_ART[x.art], cv = document.createElement('canvas');
   cv.width = cv.height = size;
   const ctx = cv.getContext('2d'), k = size / 124;
@@ -141,7 +141,7 @@ async function badgeShow(items, unlock, onBeep) {
       stop = null; return;
     }
     const W = stage.clientWidth, H = stage.clientHeight;
-    gl.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); gl.setSize(W, H, false);
+    gl.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); gl.setSize(W, H, false);
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, W / H, 0.1, 50); cam.position.z = 6.4;
     scene.add(new T.AmbientLight(0xffffff, 0.9));
     const key = new T.DirectionalLight(0xffffff, 2.2); key.position.set(-2, 3, 4); scene.add(key);
@@ -201,26 +201,34 @@ async function badgeShow(items, unlock, onBeep) {
   play(items[0]);
 }
 
-/* ---------- iskry: żarzące się drobiny w kolorach logo, zamiast (albo obok) konfetti ---------- */
-const SPARKS = { list: [], cv: null, raf: 0 };
+/* ---------- iskry: żarzące się drobiny w kolorach logo, zamiast (albo obok) konfetti ----------
+   Lekkie z założenia: płótno w rozdzielczości 1×, bez rozmycia (shadowBlur na dużym płótnie potrafi
+   zawiesić przeglądarkę), limit liczby iskier i wyłącznik, gdy klatki robią się wolne. */
+const SPARKS = { list: [], cv: null, raf: 0, slow: 0, off: false };
+const SPARKS_MAX = 160;
 function sparks(x, y, opt = {}) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const { count = 26, power = 1, spread = Math.PI * 2, dir = -Math.PI / 2 } = opt;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (SPARKS.off || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const { power = 1, spread = Math.PI * 2, dir = -Math.PI / 2 } = opt;
+  const count = Math.min(opt.count || 26, SPARKS_MAX - SPARKS.list.length);
+  if (count <= 0) return;
   if (!SPARKS.cv || !SPARKS.cv.isConnected) {
     SPARKS.cv = document.createElement('canvas'); SPARKS.cv.id = 'sparks'; document.body.appendChild(SPARKS.cv);
   }
   const cv = SPARKS.cv;
-  if (cv.width !== Math.round(innerWidth * dpr)) { cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); }
+  if (cv.width !== innerWidth || cv.height !== innerHeight) { cv.width = innerWidth; cv.height = innerHeight; }
   const colors = ['#ffd23f', '#ff9f1a', '#ff7a1a', '#ff6bd6', '#fff3b0'];
   for (let i = 0; i < count; i++) {
     const a = dir + (Math.random() - 0.5) * spread, v = (2 + Math.random() * 7) * power;
-    SPARKS.list.push({ x, y, px: x, py: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 0.6 + Math.random() * 0.9, r: 1 + Math.random() * 1.8, c: colors[i % colors.length], w: Math.random() * 6.28 });
+    SPARKS.list.push({ x, y, px: x, py: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 0.6 + Math.random() * 0.8, r: 1.2 + Math.random() * 1.6, c: colors[i % colors.length], w: Math.random() * 6.28 });
   }
   if (SPARKS.raf) return;
-  const ctx = cv.getContext('2d'); let last = performance.now();
+  const ctx = cv.getContext('2d'); let last = performance.now(); SPARKS.slow = 0;
+  const end = () => { SPARKS.raf = 0; SPARKS.list = []; ctx.clearRect(0, 0, cv.width, cv.height); cv.remove(); SPARKS.cv = null; };
   SPARKS.raf = requestAnimationFrame(function frame(now) {
-    const dt = Math.min(0.04, (now - last) / 1000); last = now;
+    const real = now - last, dt = Math.min(0.04, real / 1000); last = now;
+    // bezpiecznik: kilka wolnych klatek z rzędu = urządzenie nie wyrabia, wyłączamy iskry do końca sesji
+    SPARKS.slow = real > 70 ? SPARKS.slow + 1 : 0;
+    if (SPARKS.slow > 6) { SPARKS.off = true; return end(); }
     ctx.clearRect(0, 0, cv.width, cv.height); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
     SPARKS.list = SPARKS.list.filter((p) => (p.life += dt) < p.max);
     for (const p of SPARKS.list) {
@@ -228,12 +236,12 @@ function sparks(x, y, opt = {}) {
       p.vx *= 0.94; p.vy = p.vy * 0.94 - 5 * dt + 2.5 * dt * (p.life / p.max); // najpierw wybuch, potem żar unosi się w górę
       p.x += p.vx + Math.sin(now / 130 + p.w) * 0.35; p.y += p.vy;
       const f = Math.pow(1 - p.life / p.max, 1.4) * (0.75 + 0.25 * Math.sin(now / 40 + p.w));
-      ctx.globalAlpha = f; ctx.strokeStyle = ctx.fillStyle = p.c; ctx.shadowColor = p.c; ctx.shadowBlur = 10 * dpr;
-      ctx.lineWidth = p.r * dpr; ctx.beginPath(); ctx.moveTo(p.px * dpr, p.py * dpr); ctx.lineTo(p.x * dpr, p.y * dpr); ctx.stroke();
-      ctx.globalAlpha = f * 0.9; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x * dpr, p.y * dpr, p.r * 0.45 * dpr, 0, 6.28); ctx.fill();
+      ctx.strokeStyle = p.c;
+      ctx.globalAlpha = f * 0.22; ctx.lineWidth = p.r * 3.2; ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke(); // tania poświata
+      ctx.globalAlpha = f; ctx.lineWidth = p.r; ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
     }
-    ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'source-over';
-    if (SPARKS.list.length) SPARKS.raf = requestAnimationFrame(frame); else { SPARKS.raf = 0; ctx.clearRect(0, 0, cv.width, cv.height); }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    if (SPARKS.list.length) SPARKS.raf = requestAnimationFrame(frame); else end();
   });
 }
 const sparksAt = (el, opt) => { if (!el) return; const r = el.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, opt); };

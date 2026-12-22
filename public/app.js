@@ -466,7 +466,7 @@ async function finishWorkout() {
   draft = null;
   save();
   go(ui.summary ? 'summary' : 'plan');
-  if (ui.summary) [150, 500].forEach((ms) => setTimeout(() => sparksAt($('.summary .medal'), { count: 70, power: 1.8 }), ms));
+  if (ui.summary) setTimeout(() => sparksAt($('.summary .medal'), { count: 60, power: 1.8 }), 200);
   if (ui.summary && ui.summary.badges.length) { const ids = ui.summary.badges; setTimeout(() => showUnlocks(ids), 900); }
 }
 
@@ -1064,19 +1064,20 @@ function celebrate(names) {
     <p class="party-line">${esc(pick(LINES))}</p>
     <button class="btn" data-action="party-close">Dalej</button></div>`;
   document.body.appendChild(el);
+  if (!gif) partyScene(el.querySelector('.party-media'));
   const img = el.querySelector('img');
   if (img) img.onerror = () => { el.querySelector('.party-media').innerHTML = scene; };
   [660, 880, 1320].forEach((f, i) => setTimeout(() => beep(1, f), i * 140));
   confetti(el.querySelector('canvas'));
-  [0, 220, 480].forEach((ms, i) => setTimeout(() => sparks(innerWidth * [0.5, 0.25, 0.75][i], innerHeight * 0.42, { count: 60, power: 1.7 }), ms));
+  [0, 260].forEach((ms, i) => setTimeout(() => sparks(innerWidth * [0.35, 0.65][i], innerHeight * 0.4, { count: 45, power: 1.6 }), ms));
 }
 function confetti(cv) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const dpr = 1;
   const W = (cv.width = innerWidth * dpr), H = (cv.height = innerHeight * dpr);
   const ctx = cv.getContext('2d');
   const colors = ['#93d333', '#ff9f1a', '#49c0f8', '#ce82ff', '#ffc800', '#ff6b6b'];
-  const bits = Array.from({ length: 150 }, (_, i) => ({
+  const bits = Array.from({ length: 90 }, (_, i) => ({
     x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.35,
     vx: (Math.random() - 0.5) * 22 * dpr, vy: -(6 + Math.random() * 18) * dpr,
     s: (6 + Math.random() * 8) * dpr, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: colors[i % colors.length],
