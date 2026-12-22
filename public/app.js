@@ -4,26 +4,26 @@
 const E = (id, name, sets, min, max, opt) => Object.assign({ id, name, sets, min, max }, opt);
 const DAYS = [
   { id: 'goraA', dow: 1, name: 'Góra A', type: 'strength', color: 'green', blocks: [
-    { rest: 150, restLabel: '2–3 min', ex: [E('pullup-over', 'Podciąganie nachwytem', 3, 4, 8, { bw: true })] },
-    { rest: 150, restLabel: '2–3 min', ex: [E('incline-db', 'Hantle na ławce skośnej', 4, 8, 12)] },
-    { rest: 120, restLabel: '2 min', ex: [E('seated-row', 'Wiosłowanie siedząc na wyciągu', 3, 8, 12)] },
-    { rest: 120, restLabel: '2 min', ex: [E('ohp-machine', 'Wyciskanie nad głowę na maszynie', 3, 8, 12)] },
+    { rest: 90, restLabel: '90 s', ex: [E('pullup-over', 'Podciąganie nachwytem', 3, 4, 8, { bw: true })] },
+    { rest: 90, restLabel: '90 s', ex: [E('incline-db', 'Hantle na ławce skośnej', 4, 8, 12)] },
+    { rest: 90, restLabel: '90 s', ex: [E('seated-row', 'Wiosłowanie siedząc na wyciągu', 3, 8, 12)] },
+    { rest: 90, restLabel: '90 s', ex: [E('ohp-machine', 'Wyciskanie nad głowę na maszynie', 3, 8, 12)] },
     { rest: 90, restLabel: '90 s', ex: [E('lateral-db', 'Unoszenie hantli bokiem', 3, 12, 20), E('incline-curl', 'Biceps na ławce skośnej', 3, 10, 15)] },
     { rest: 75, restLabel: '75 s', ex: [E('triceps-rope', 'Triceps na wyciągu z liną', 2, 10, 15)] },
   ] },
   { id: 'interwaly', dow: 2, name: 'Interwały', type: 'intervals', color: 'teal', meta: 'Bieżnia · 25–33 min' },
   { id: 'goraB', dow: 3, name: 'Góra B', type: 'strength', color: 'orange', blocks: [
-    { rest: 150, restLabel: '2–3 min', ex: [E('pullup-neutral', 'Podciąganie chwytem neutralnym', 3, 4, 8, { bw: true })] },
-    { rest: 150, restLabel: '2–3 min', ex: [E('bench', 'Sztanga na ławce płaskiej', 4, 6, 10)] },
-    { rest: 120, restLabel: '2 min', ex: [E('chest-row', 'Wiosłowanie z podparciem klatki', 3, 8, 12)] },
-    { rest: 120, restLabel: '2 min', ex: [E('dips', 'Dipy na poręczach', 2, 8, 12, { bw: true }), E('hammer-curl', 'Uginanie młotkowe z hantlami', 2, 10, 15)] },
+    { rest: 90, restLabel: '90 s', ex: [E('pullup-neutral', 'Podciąganie chwytem neutralnym', 3, 4, 8, { bw: true })] },
+    { rest: 90, restLabel: '90 s', ex: [E('bench', 'Sztanga na ławce płaskiej', 4, 6, 10)] },
+    { rest: 90, restLabel: '90 s', ex: [E('chest-row', 'Wiosłowanie z podparciem klatki', 3, 8, 12)] },
+    { rest: 90, restLabel: '90 s', ex: [E('dips', 'Dipy na poręczach', 2, 8, 12, { bw: true }), E('hammer-curl', 'Uginanie młotkowe z hantlami', 2, 10, 15)] },
     { rest: 90, restLabel: '90 s', ex: [E('reverse-fly', 'Odwrotne rozpiętki na maszynie', 3, 12, 20), E('triceps-oh', 'Triceps nad głową na wyciągu', 3, 10, 15)] },
     { rest: 75, restLabel: '75 s', ex: [E('lateral-cable', 'Wznosy bokiem na lince (na stronę)', 3, 12, 20, { note: 'zdjęcie pokazuje wersję oburącz, Ty rób jedną ręką' })] },
   ] },
   { id: 'cardio', dow: 4, name: 'Cardio', type: 'cardio', color: 'teal', meta: '50 min' },
   { id: 'nogi', dow: 5, name: 'Nogi i brzuch', type: 'strength', color: 'blue', blocks: [
-    { rest: 150, restLabel: '2–3 min', ex: [E('leg-press', 'Wypychanie na suwnicy', 4, 8, 12)] },
-    { rest: 120, restLabel: '2 min', ex: [E('hip-thrust', 'Hip thrust na maszynie', 3, 8, 12, { note: 'zdjęcie pokazuje wersję ze sztangą' })] },
+    { rest: 90, restLabel: '90 s', ex: [E('leg-press', 'Wypychanie na suwnicy', 4, 8, 12)] },
+    { rest: 90, restLabel: '90 s', ex: [E('hip-thrust', 'Hip thrust na maszynie', 3, 8, 12, { note: 'zdjęcie pokazuje wersję ze sztangą' })] },
     { rest: 90, restLabel: '90 s', ex: [E('leg-curl', 'Uginanie nóg siedząc', 4, 10, 15), E('calf-raise', 'Wspięcia na palce stojąc', 4, 12, 20)] },
     { rest: 90, restLabel: '90 s', ex: [E('leg-ext', 'Prostowanie nóg na maszynie', 3, 10, 15), E('dead-bug', 'Dead bug na plecach', 3, 10, 10, { bw: true, per: ' / str.' })] },
     { rest: 75, restLabel: '75 s', ex: [E('cable-crunch', 'Spięcia brzucha na wyciągu', 3, 10, 15)] },
@@ -516,7 +516,7 @@ function render() {
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === ui.tab));
   const views = { plan: viewPlan, workout: viewWorkout, interval: viewInterval, progress: viewProgress, exercise: viewExercise, settings: viewSettings, summary: viewSummary, path: viewPath, break: viewPath };
   $('#view').innerHTML = views[ui.view]();
-  document.body.classList.toggle('sheet-open', ui.view === 'workout' && ui.sheet);
+  document.body.classList.toggle('sheet-open', (ui.view === 'workout' && ui.sheet) || ui.view === 'exercise');
   ui.sheetAnim = false;
   tick();
 }
@@ -665,6 +665,7 @@ function viewWorkout() {
         <button data-action="step" data-f="r" data-d="1">+1</button></div></div>
       <button class="btn" data-action="done">${t.editing ? 'Zapisz poprawkę' : 'Seria zrobiona ✓'}</button>
       ${t.editing ? '<button class="btn danger" data-action="del-set">Usuń tę serię</button><button class="btn ghost" data-action="cancel-edit">Anuluj</button>' : ''}
+      ${loadCard(e, a.sets[e.id], ui.sheetAnim)}
     </div>`;
   }
 
@@ -909,17 +910,21 @@ function viewExercise() {
       <p style="margin-top:4px;font-weight:800">${pr.next}</p>
       <div class="goal"><div class="bar"><i style="width:${Math.min(100, (pr.reps / pr.goal) * 100)}%"></i></div></div>
       <p class="muted small">${pr.change ? pr.change.replace(/^./, (c) => c.toUpperCase()) + ' · ' : ''}${h.length} ${h.length === 1 ? 'trening' : h.length < 5 ? 'treningi' : 'treningów'} z tym ćwiczeniem</p></div>` : '';
-  return `<div data-color="${e.day.color}">
-    <div class="top"><button class="icon-btn" data-action="tab" data-tab="${ui.tab}" aria-label="Wróć">‹</button><h1>${e.name}</h1></div>
+  const under = ({ progress: viewProgress, path: viewPath }[ui.tab] || viewPlan)();
+  const anim = ui.sheetAnim ? 'enter' : '';
+  return `${under}<div class="exsheet-back ${anim}" data-action="tab" data-tab="${ui.tab}"></div>
+    <div class="exsheet ${anim}" data-color="${e.day.color}" role="dialog" aria-modal="true" aria-label="${e.name}">
+    <div class="exsheet-head"><h1 style="font-size:22px">${e.name}${keyMark(e)}</h1><button class="btn ghost" data-action="tab" data-tab="${ui.tab}">Zamknij ✕</button></div>
     ${demo(e)}
     <p class="muted small" style="margin:8px 0 14px">${e.day.name} · ${target(e)}${e.note ? ' · ' + e.note : ''}</p>
     ${stats}
     <div class="card"><p class="eyebrow">${title}</p>
-      ${pts.length ? chart(pts, ui.tip != null ? ui.tip : pts.length - 1) + `<p class="tip">${tip}</p>` : '<p class="muted" style="margin-top:8px">Brak zapisów. Wykres pojawi się po pierwszym treningu.</p>'}</div>
+      ${pts.length ? chart(pts, ui.tip != null ? ui.tip : pts.length - 1, anim ? 'draw' : '') + `<p class="tip">${tip}</p>` : '<p class="muted" style="margin-top:8px">Brak zapisów. Wykres pojawi się po pierwszym treningu.</p>'}</div>
+    ${h.length ? loadCard(e, null, !!anim) : ''}
     <div class="card"><p class="eyebrow">Treningi (kg × powt.)</p>${table || '<p class="muted">—</p>'}</div></div>`;
 }
 
-function chart(pts, selIdx) {
+function chart(pts, selIdx, cls = '') {
   const W = 320, H = 170, L = 34, R = 12, T = 12, B = 24;
   let lo = Math.min(...pts.map((p) => p.v)), hi = Math.max(...pts.map((p) => p.v));
   if (lo === hi) { lo -= 1; hi += 1; }
@@ -930,12 +935,29 @@ function chart(pts, selIdx) {
     const v = lo + f * (hi - lo);
     return `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${fmtNum(Math.round(v * 10) / 10)}</text>`;
   }).join('');
-  const line = pts.length > 1 ? `<polyline class="ln" points="${pts.map((p, i) => `${x(i)},${y(p.v)}`).join(' ')}"/>` : '';
+  const line = pts.length > 1 ? `<polyline class="ln" pathLength="1" points="${pts.map((p, i) => `${x(i)},${y(p.v)}`).join(' ')}"/>` : '';
   const dots = pts.map((p, i) => `<circle class="pt ${i === selIdx ? 'sel' : ''}" cx="${x(i)}" cy="${y(p.v)}" r="${i === selIdx ? 6 : 4}"/>`).join('');
   const hits = pts.map((p, i) => `<circle class="hit" data-action="tip" data-i="${i}" cx="${x(i)}" cy="${y(p.v)}" r="16"/>`).join('');
   const xl = `<text x="${x(0)}" y="${H - 6}" text-anchor="${pts.length === 1 ? 'middle' : 'start'}">${fmtDate(pts[0].date)}</text>` +
     (pts.length > 1 ? `<text x="${W - R}" y="${H - 6}" text-anchor="end">${fmtDate(pts[pts.length - 1].date)}</text>` : '');
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Wykres postępu, tabela poniżej">${grid}${line}${dots}${hits}${xl}</svg>`;
+  return `<svg class="chart ${cls}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Wykres postępu, tabela poniżej">${grid}${line}${dots}${hits}${xl}</svg>`;
+}
+
+function loadHistory(e, liveSets) {
+  const h = history(e.id).map((x) => ({ date: x.date, sets: x.sets }));
+  if (liveSets && liveSets.length) h.push({ date: today(), sets: liveSets });
+  const weighted = h.some((x) => x.sets.some((s) => s.w > 0));
+  const avg = (sets, k) => Math.round((sets.reduce((n, x) => n + x[k], 0) / sets.length) * 10) / 10;
+  return { weighted, pts: h.map((x) => ({ date: x.date, v: avg(x.sets, weighted ? 'w' : 'r') })) };
+}
+function loadCard(e, liveSets, anim) {
+  const { weighted, pts } = loadHistory(e, liveSets);
+  const last = pts[pts.length - 1], prev = pts[pts.length - 2];
+  const diff = prev ? Math.round((last.v - prev.v) * 10) / 10 : 0;
+  const unit = weighted ? ' kg' : e.unit === 's' ? ' s' : ' powt.';
+  return `<div class="card loadcard"><div class="row spread"><p class="eyebrow">${weighted ? 'Historia obciążenia · średnia z serii' : 'Historia · średnia z serii'}</p>
+      ${last ? `<b>${fmtNum(last.v)}${unit}${diff ? ` <span style="color:var(--${diff > 0 ? 'green' : 'danger'})">${diff > 0 ? '▲' : '▼'} ${fmtNum(Math.abs(diff))}</span>` : ''}</b>` : ''}</div>
+    ${pts.length ? chart(pts, pts.length - 1, anim ? 'draw' : '') : '<p class="muted small" style="margin-top:6px">Wykres pojawi się po pierwszej serii.</p>'}</div>`;
 }
 
 function viewSettings() {
@@ -1186,7 +1208,21 @@ const actions = {
     state.startDate = $('#start-date').value || null;
     save(); toast(state.startDate ? 'Data startu zapisana' : 'Data startu usunięta'); render();
   },
-  done(el) { unlockAudio(); const old = el.getBoundingClientRect(); completeSet(); const r = ($('[data-action=done]') || { getBoundingClientRect: () => old }).getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, { count: 34, power: 1.1 }); },
+  done() {
+    unlockAudio();
+    const a = state.active, t = a && currentTarget(a);
+    const before = t && !t.editing ? doneCount(a, t.ex.id) : -1;
+    completeSet();
+    const sets = t && state.active ? state.active.sets[t.ex.id] : null;
+    if (before < 0 || !sets || sets.length <= before) return;
+    if (navigator.vibrate) navigator.vibrate(25);
+    const btn = $('[data-action=done]'), r = btn ? btn.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight * 0.6, width: 0, height: 0 };
+    const pop = document.createElement('div'); pop.className = 'setpop';
+    pop.innerHTML = `<span>${ICON.check}</span>Seria ${sets.length} z ${t.ex.sets} · ${fmtSetShort(sets[sets.length - 1])}`;
+    pop.style.left = r.left + r.width / 2 + 'px'; pop.style.top = r.top - 6 + 'px';
+    document.body.appendChild(pop); setTimeout(() => pop.remove(), 1500);
+    if (btn) { btn.classList.add('just-done'); sparksAt(btn, { count: 30, power: 1.1 }); }
+  },
   finish() { finishWorkout(); },
   step(el) {
     readDraftInputs();
@@ -1271,7 +1307,7 @@ const actions = {
   },
   'log-intervals'() { logCardio('interwaly', { rounds: ui.rounds }); render(); },
   'log-cardio'() { logCardio('cardio', { min: Math.round(parseNum($('#cardio-min').value)) || 50 }); render(); },
-  'open-ex'(el) { ui.exId = el.dataset.ex; go('exercise'); },
+  'open-ex'(el) { ui.exId = el.dataset.ex; ui.sheetAnim = true; ui.view = 'exercise'; ui.tip = null; render(); },
   tip(el) { ui.tip = +el.dataset.i; render(); },
   'hist-all'() { ui.histAll = true; render(); },
   async 'del-session'(el) {
