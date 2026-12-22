@@ -343,6 +343,33 @@ function sfx(name) {
     } else { const a = new Audio(`sfx/${name}.mp3`); a.volume = SFX.vol[name]; a.play().catch(() => {}); loadSfx(); }
   } catch (e) { /* dźwięk nie jest krytyczny */ }
 }
+// Głos (ElevenLabs): kwestia mówiona po dżinglu. Jeden kanał – nowa kwestia ucisza poprzednią.
+const VOICE = {
+  ex: [['lustro', 'Lustro w szatni już się nie może doczekać.'], ['hantle', 'Hantle już się Ciebie boją.'], ['drazek', 'Drążek prosi o litość.'],
+    ['koszulki', 'Koszulki zaczynają się martwić o rękawy.'], ['kanapa', 'Kanapa płacze, że dziś jej nie wybrałeś.'], ['grawitacja', `Grawitacja: 0, ${USER}: 1.`],
+    ['sloiki', 'Jeszcze trochę i będziesz otwierał słoiki całej rodzinie.'], ['maszyna', 'Kolejne odhaczone. Maszyna.']],
+  workout: ['trening1', 'trening2'], badge: ['odznaka1', 'odznaka2'], src: null, timer: null, last: {},
+};
+const voiceOn = () => soundOn() && store.get('gym.voice') !== 'off';
+function voiceStop() { clearTimeout(VOICE.timer); try { VOICE.src && (VOICE.src.stop ? VOICE.src.stop() : VOICE.src.pause()); } catch (e) {} VOICE.src = null; }
+function voicePick(kind) { // losowo, ale nie to samo dwa razy z rzędu
+  const list = VOICE[kind]; let i;
+  do { i = Math.floor(Math.random() * list.length); } while (list.length > 1 && i === VOICE.last[kind]);
+  VOICE.last[kind] = i; return list[i];
+}
+function voice(name, delay = 0) {
+  voiceStop();
+  if (!voiceOn()) return;
+  const url = `sfx/voice/${name}.mp3`;
+  VOICE.timer = setTimeout(() => {
+    if (!audio) { const a = new Audio(url); VOICE.src = a; a.play().catch(() => {}); return; }
+    const pending = fetch(url).then((r) => r.arrayBuffer()).then((b) => audio.decodeAudioData(b));
+    pending.then((buf) => {
+      if (!voiceOn()) return;
+      const src = audio.createBufferSource(); src.buffer = buf; src.connect(audio.destination); src.start(); VOICE.src = src;
+    }).catch(() => {});
+  }, delay);
+}
 function beep(times = 2, freq = 880) {
   if (navigator.vibrate) navigator.vibrate(times > 1 ? [200, 100, 200] : 150);
   if (!audio) return;
@@ -485,9 +512,9 @@ async function finishWorkout() {
   draft = null;
   save();
   go(ui.summary ? 'summary' : 'plan');
-  if (ui.summary) { $('#party') && $('#party').remove(); sfx('workout'); }
+  if (ui.summary) { $('#party') && $('#party').remove(); sfx('workout'); if (ui.summary.badges.length) voiceStop(); else voice(voicePick('workout'), 2600); }
   if (ui.summary) setTimeout(() => sparksAt($('.summary .medal'), { count: 60, power: 1.8 }), 200);
-  if (ui.summary && ui.summary.badges.length) { const ids = ui.summary.badges; setTimeout(() => showUnlocks(ids), 3200); }
+  if (ui.summary && ui.summary.badges.length) { const ids = ui.summary.badges; setTimeout(() => showUnlocks(ids), 3600); }
 }
 
 /* ---------- Interwały ---------- */
@@ -746,7 +773,7 @@ function badgeTile(x, isNew) {
 }
 function showUnlocks(ids) {
   const items = allBadges().filter((x) => ids.includes(x.id));
-  if (items.length) badgeShow(items, true, () => { sfx('neon'); setTimeout(() => sfx('badge'), 450); });
+  if (items.length) badgeShow(items, true, () => { sfx('neon'); setTimeout(() => sfx('badge'), 450); voice(voicePick('badge'), 2300); });
 }
 
 function viewPath() {
@@ -998,6 +1025,8 @@ function viewSettings() {
     <div class="card stack"><h2 style="font-size:18px;color:var(--text)">Dźwięki</h2>
       <p class="muted small">Brawa i fanfary po serii, ćwiczeniu, treningu i przy nowej odznace. Sygnał końca przerwy działa niezależnie.</p>
       <div class="seg"><button data-action="sound" data-v="on" class="${soundOn() ? 'on' : ''}">Włączone</button><button data-action="sound" data-v="off" class="${soundOn() ? '' : 'on'}">Wyłączone</button></div>
+      <p class="muted small">Głos, który gratuluje Ci po imieniu:</p>
+      <div class="seg"><button data-action="voice" data-v="on" class="${voiceOn() ? 'on' : ''}">Głos włączony</button><button data-action="voice" data-v="off" class="${voiceOn() ? '' : 'on'}">Bez głosu</button></div>
       <button class="btn ghost" data-action="sound-test">Posłuchaj próbki</button></div>
     <div class="card stack"><h2 style="font-size:18px;color:var(--text)">Instalacja na telefonie</h2>
       <p class="muted small">iPhone: Safari → Udostępnij → „Do ekranu początkowego”. Android: Chrome → menu → „Zainstaluj aplikację”.</p></div>
@@ -1104,17 +1133,19 @@ function celebrate(names) {
   el.id = 'party';
   const scene = SCENES[Math.floor(Math.random() * SCENES.length)];
   const gif = GIFS.length ? GIFS[Math.floor(Math.random() * GIFS.length)] : null;
+  const spoken = voiceOn() ? voicePick('ex') : null; // przy włączonym głosie napis i kwestia są te same
   el.innerHTML = `<canvas></canvas><div class="party-card" role="dialog" aria-modal="true">
     <div class="party-media">${gif ? `<img src="${gif.src}" alt="">` : scene}</div>
     <p class="eyebrow" style="color:var(--gold)">Ćwiczenie zaliczone</p>
     <h2>${names.map(esc).join(' + ')}</h2>
-    <p class="party-line">${esc(pick(LINES))}</p>
+    <p class="party-line">${esc(spoken ? spoken[1] : pick(LINES))}</p>
     <button class="btn" data-action="party-close">Dalej</button></div>`;
   document.body.appendChild(el);
   if (!gif) partyScene(el.querySelector('.party-media'));
   const img = el.querySelector('img');
   if (img) img.onerror = () => { el.querySelector('.party-media').innerHTML = scene; };
   sfx('exercise');
+  if (spoken) voice(spoken[0], 1500);
   confetti(el.querySelector('canvas'));
   [0, 260].forEach((ms, i) => setTimeout(() => sparks(innerWidth * [0.35, 0.65][i], innerHeight * 0.4, { count: 45, power: 1.6 }), ms));
 }
@@ -1300,8 +1331,9 @@ const actions = {
   'open-break'() { ui.pathTab = 'break'; go('path'); },
   badge(el) { const x = allBadges().find((b) => b.id === el.dataset.id); if (x) badgeShow([x], false); },
   'unlock-next'() { const u = $('#unlock'); if (u && u._next) u._next(); },
-  sound(el) { store.set('gym.sound', el.dataset.v); render(); if (el.dataset.v === 'on') { unlockAudio(); sfx('exercise'); } },
-  'sound-test'() { unlockAudio(); sfx('badge'); },
+  sound(el) { store.set('gym.sound', el.dataset.v); render(); if (el.dataset.v === 'on') { unlockAudio(); sfx('exercise'); } else voiceStop(); },
+  voice(el) { store.set('gym.voice', el.dataset.v); if (el.dataset.v === 'on') store.set('gym.sound', 'on'); render(); unlockAudio(); if (el.dataset.v === 'on') voice(voicePick('ex')[0]); else voiceStop(); },
+  'sound-test'() { unlockAudio(); sfx('badge'); voice(voicePick('badge'), 2300); },
   'path-tab'(el) { ui.pathTab = el.dataset.t; render(); window.scrollTo(0, 0); },
   'vac-node'() {
     const dates = weekDates(), t = (new Date().getDay() + 6) % 7;
