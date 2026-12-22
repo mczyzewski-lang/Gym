@@ -46,3 +46,14 @@ Pod `/start/` jest landing (plik `public/start/index.html`), teksty reklam są w
 - `CHECKOUT_URL` – link do płatności (np. Stripe Payment Link). Gdy ustawiony, przyciski prowadzą do płatności. Bez niego strona zbiera e-maile na listę oczekujących.
 - `CONTACT_EMAIL` – adres kontaktowy pokazywany na stronie.
 - Lista zapisanych: `GET /api/leads` z nagłówkiem `Authorization: Bearer APP_TOKEN` (plik `leads.jsonl` w katalogu danych; na Railway potrzebny wolumen, inaczej znika przy wdrożeniu).
+
+## Konta i dostęp
+
+Każdy użytkownik ma konto (e-mail i hasło), własne dane na serwerze i imię z profilu. Dane leżą w katalogu danych (`DATA_DIR` albo wolumen Railway): `users.json`, `sessions.json`, `u_<id>.json`. **Bez wolumenu konta znikają przy każdym wdrożeniu.**
+
+- `INVITE_CODE` – kod zaproszenia (domyślnie `8810`). Rejestracja z kodem daje dostęp bez płatności.
+- `ADMIN_EMAIL` – konto z tym adresem ma dostęp zawsze.
+- `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` (cena 49 zł/mies.), `STRIPE_WEBHOOK_SECRET`, opcjonalnie `STRIPE_COUPON_ID` (kupon obniżający pierwszy miesiąc do 9 zł). Gdy trzy pierwsze są ustawione, rejestracja jest otwarta, a dostęp wymaga aktywnej subskrypcji. Webhook: `POST /api/stripe/webhook`, zdarzenia `checkout.session.completed` i `customer.subscription.*`.
+- `APP_TOKEN` – hasło administratora: `GET /api/admin/users`, `POST /api/admin/access` (`{email, access}`), `POST /api/admin/password` (`{email, password}`), `GET /api/leads`.
+
+Dane sprzed kont (z telefonu) przechodzą na pierwsze konto zalogowane na danym urządzeniu.

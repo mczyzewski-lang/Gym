@@ -57,16 +57,24 @@ const target = (e) => `${e.sets} × ${e.min === e.max ? e.min : e.min + '–' + 
 const repRange = (e) => (e.min === e.max ? e.min : e.min + '–' + e.max) + (e.per || '') + (e.unit ? '' : ' powt.');
 
 /* ---------- Stan i zapis ---------- */
-const USER = 'Marek';
-const APP_CODE = '8810'; // kod wejścia i kod resetu danych
-const RESET_CODE = APP_CODE;
-const LOCK_SECONDS = 60;
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} },
 };
-const KEY = 'gym.v1';
-const TOKEN_KEY = 'gym.token';
+// Podgląd bez serwera (artefakt, plik z dysku) działa bez kont, na danych z tego urządzenia.
+const LOCAL = !!window.claude || location.protocol === 'file:';
+const ACCOUNT_KEY = 'gym.account', LEGACY_KEY = 'gym.v1';
+let account = null; // { id, email, name, access, plan, pay, billing, status } – kopia z serwera, żeby aplikacja działała offline
+try { account = JSON.parse(store.get(ACCOUNT_KEY)); } catch {}
+if (LOCAL || !account || !account.email) account = null;
+const USER = account ? account.name : 'Marek';
+const RESET_WORD = 'RESET';
+const KEY = account ? `${LEGACY_KEY}:${account.email}` : LEGACY_KEY;
+// Dane sprzed kont przechodzą na pierwsze konto zalogowane na tym urządzeniu (stary klucz zostaje jako kopia).
+if (account && !store.get(KEY) && store.get(LEGACY_KEY) && !store.get('gym.legacyOwner')) {
+  store.set(KEY, store.get(LEGACY_KEY));
+  store.set('gym.legacyOwner', account.email);
+}
 let state = loadState();
 const ui = { view: 'plan', tab: 'plan', sel: null, exId: null, tip: null, rounds: 6, histAll: false, sheet: false, sheetAnim: false };
 let draft = null; // { key, w, r } — wartości wpisywane dla bieżącej serii
@@ -350,7 +358,8 @@ const VOICE = {
     ['sloiki', 'Jeszcze trochę i będziesz otwierał słoiki całej rodzinie.'], ['maszyna', 'Kolejne odhaczone. Maszyna.']],
   workout: ['trening1', 'trening2'], badge: ['odznaka1', 'odznaka2'], src: null, timer: null, last: {},
 };
-const voiceOn = () => soundOn() && store.get('gym.voice') !== 'off';
+const HAS_VOICE = USER === 'Marek'; // nagrane kwestie mówią to imię
+const voiceOn = () => HAS_VOICE && soundOn() && store.get('gym.voice') !== 'off';
 function voiceStop() { clearTimeout(VOICE.timer); try { VOICE.src && (VOICE.src.stop ? VOICE.src.stop() : VOICE.src.pause()); } catch (e) {} VOICE.src = null; }
 function voicePick(kind) { // losowo, ale nie to samo dwa razy z rzędu
   const list = VOICE[kind]; let i;
@@ -1009,14 +1018,21 @@ function loadCard(e, liveSets, anim) {
 }
 
 function viewSettings() {
-  const token = store.get(TOKEN_KEY) || '';
-  const syncBox = sync.available
-    ? `<div class="card stack"><h2 style="font-size:18px;color:var(--text)">Kopia na serwerze</h2>
-      <p class="muted small">Dane zapisują się w telefonie. Po podaniu hasła (zmienna APP_TOKEN na serwerze) kopia trafia też na serwer.</p>
-      <input class="set-input" id="token" type="password" autocomplete="off" placeholder="Hasło serwera" value="${esc(token)}">
-      <button class="btn ghost" data-action="save-token">Zapisz hasło i synchronizuj</button>
-      <p class="small muted">Stan: ${esc(sync.status)}</p></div>`
-    : `<div class="card"><h2 style="font-size:18px;color:var(--text)">Kopia na serwerze</h2><p class="muted small" style="margin-top:6px">${sync.checked ? 'Wyłączona. Ustaw APP_TOKEN na serwerze, aby ją włączyć.' : 'Brak połączenia z serwerem.'} Dane są zapisane w tym telefonie.</p></div>`;
+  const planText = !account ? '' : account.plan === 'granted' ? 'Dostęp bez opłat' : account.plan === 'active' ? 'Subskrypcja aktywna' : 'Brak aktywnej subskrypcji';
+  const syncBox = !account
+    ? `<div class="card"><h2 style="font-size:18px;color:var(--text)">Konto</h2><p class="muted small" style="margin-top:6px">Podgląd bez konta. Dane są zapisane tylko na tym urządzeniu.</p></div>`
+    : `<div class="card stack"><h2 style="font-size:18px;color:var(--text)">Konto</h2>
+      <p class="muted small">${esc(account.email)} · ${planText}</p>
+      <label class="small muted" for="acc-name">Imię (tak zwraca się do Ciebie aplikacja)</label>
+      <input class="set-input" id="acc-name" maxlength="30" autocomplete="given-name" value="${esc(account.name)}">
+      <button class="btn ghost" data-action="acc-name">Zapisz imię</button>
+      ${account.billing ? '<button class="btn ghost" data-action="acc-portal">Zarządzaj subskrypcją</button>' : ''}
+      <p class="small muted">Kopia danych na serwerze: ${esc(sync.status)}</p>
+      <details class="stack"><summary class="small" style="font-weight:800;cursor:pointer">Zmień hasło</summary>
+        <input class="set-input" id="pass-cur" type="password" autocomplete="current-password" placeholder="Obecne hasło" style="margin-top:10px">
+        <input class="set-input" id="pass-new" type="password" autocomplete="new-password" placeholder="Nowe hasło (min. 8 znaków)" style="margin-top:8px">
+        <button class="btn ghost" data-action="acc-pass" style="margin-top:8px">Zmień hasło</button></details>
+      <button class="btn ghost" data-action="acc-logout">Wyloguj</button></div>`;
   return `<div class="top"><button class="icon-btn" data-action="tab" data-tab="${ui.tab}" aria-label="Wróć">‹</button><h1>Ustawienia</h1></div>
     <div class="card stack"><h2 style="font-size:18px;color:var(--text)">Start treningów</h2>
       <p class="muted small">Od tej daty liczą się tygodnie na ścieżce i ciąg. Dni sprzed startu nie zerują ciągu.</p>
@@ -1025,8 +1041,9 @@ function viewSettings() {
     <div class="card stack"><h2 style="font-size:18px;color:var(--text)">Dźwięki</h2>
       <p class="muted small">Brawa i fanfary po serii, ćwiczeniu, treningu i przy nowej odznace. Sygnał końca przerwy działa niezależnie.</p>
       <div class="seg"><button data-action="sound" data-v="on" class="${soundOn() ? 'on' : ''}">Włączone</button><button data-action="sound" data-v="off" class="${soundOn() ? '' : 'on'}">Wyłączone</button></div>
-      <p class="muted small">Głos, który gratuluje Ci po imieniu:</p>
+      ${HAS_VOICE ? `      <p class="muted small">Głos, który gratuluje Ci po imieniu:</p>
       <div class="seg"><button data-action="voice" data-v="on" class="${voiceOn() ? 'on' : ''}">Głos włączony</button><button data-action="voice" data-v="off" class="${voiceOn() ? '' : 'on'}">Bez głosu</button></div>
+` : ''}
       <button class="btn ghost" data-action="sound-test">Posłuchaj próbki</button></div>
     <div class="card stack"><h2 style="font-size:18px;color:var(--text)">Instalacja na telefonie</h2>
       <p class="muted small">iPhone: Safari → Udostępnij → „Do ekranu początkowego”. Android: Chrome → menu → „Zainstaluj aplikację”.</p></div>
@@ -1040,8 +1057,8 @@ function viewSettings() {
       <button class="btn ghost" data-action="import">Wczytaj kopię z pliku</button>
       <input type="file" id="import-file" accept="application/json,.json" hidden></div>
     <div class="card stack"><h2 style="font-size:18px;color:var(--text)">Reset danych</h2>
-      <p class="muted small">Usuwa wszystkie treningi, ciąg i odznaki. Wpisz kod, aby potwierdzić.</p>
-      <input class="set-input" id="reset-code" inputmode="numeric" autocomplete="off" placeholder="Kod">
+      <p class="muted small">Usuwa wszystkie treningi, ciąg i odznaki. Wpisz słowo ${RESET_WORD}, aby potwierdzić.</p>
+      <input class="set-input" id="reset-code" autocomplete="off" autocapitalize="characters" placeholder="${RESET_WORD}">
       <button class="btn danger solid" data-action="reset">Zresetuj dane</button></div>`;
 }
 
@@ -1175,49 +1192,90 @@ function confetti(cv) {
   })(t0);
 }
 
-/* ---------- Blokada kodem ---------- */
-// To blokada ekranu na tym urządzeniu, nie zabezpieczenie danych: kod jest w kodzie aplikacji.
-const UNLOCK_KEY = 'gym.unlocked', LOCK_KEY = 'gym.lockUntil';
-const isUnlocked = () => store.get(UNLOCK_KEY) === '1' || memUnlocked;
-let memUnlocked = false;
-function showLock() {
+/* ---------- Konto: logowanie, rejestracja, dostęp ---------- */
+async function post(url, body, method = 'POST') {
+  try {
+    const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    let data = {};
+    try { data = await res.json(); } catch {}
+    return { ok: res.ok, status: res.status, body: data };
+  } catch { return { ok: false, status: 0, body: {} }; }
+}
+function setAccount(u) { account = u; store.set(ACCOUNT_KEY, JSON.stringify(u)); }
+function gate(html) {
   document.body.classList.add('locked');
   const el = $('#lock');
   el.hidden = false;
-  el.innerHTML = `<form class="lock-box" id="lock-form"><img src="favicon.svg" alt="" width="96" height="96">
-    <h1>Cześć, ${USER}!</h1><p class="muted">Wpisz kod, żeby wejść.</p>
-    <input id="lock-code" class="lock-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="${APP_CODE.length}" autocomplete="off" aria-label="Kod">
+  el.innerHTML = html;
+}
+const AUTH_ERR = { credentials: 'Błędny e-mail lub hasło.', exists: 'Konto z tym adresem już istnieje. Zaloguj się.', email: 'Wpisz poprawny adres e-mail.', password: 'Hasło musi mieć co najmniej 8 znaków.',
+  name: 'Wpisz swoje imię.', code: 'Błędny kod zaproszenia.', closed: 'Zapisy jeszcze nie ruszyły. Rejestracja wymaga kodu zaproszenia.', 'too many': 'Za dużo prób. Spróbuj ponownie za kilkanaście minut.' };
+async function showAuth(mode) {
+  let cfg = { invite: true };
+  try { cfg = await (await fetch('api/config')).json(); } catch {}
+  const reg = mode === 'register';
+  gate(`<form class="lock-box auth" id="auth-form" novalidate><img src="favicon.svg" alt="" width="84" height="84">
+    <h1>${reg ? 'Załóż konto' : 'Zaloguj się'}</h1>
+    ${reg ? '<input class="set-input" id="au-name" maxlength="30" autocomplete="given-name" placeholder="Imię" aria-label="Imię">' : ''}
+    <input class="set-input" id="au-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="E-mail" aria-label="E-mail">
+    <input class="set-input" id="au-pass" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" placeholder="${reg ? 'Hasło (min. 8 znaków)' : 'Hasło'}" aria-label="Hasło">
+    ${reg ? `<input class="set-input" id="au-code" autocomplete="off" placeholder="Kod zaproszenia${cfg.invite ? '' : ' (jeśli masz)'}" aria-label="Kod zaproszenia">` : ''}
     <p id="lock-msg" role="alert"></p>
-    <button class="btn" id="lock-btn">Wejdź</button></form>`;
-  $('#lock-form').addEventListener('submit', (ev) => { ev.preventDefault(); tryUnlock(); });
-  $('#lock-code').addEventListener('input', (ev) => { if (ev.target.value.length >= APP_CODE.length) tryUnlock(); });
-  lockTick();
+    <button class="btn" id="au-btn">${reg ? 'Załóż konto' : 'Zaloguj'}</button>
+    <button type="button" class="btn ghost" id="au-swap">${reg ? 'Mam już konto' : 'Nie mam konta'}</button></form>`);
+  $('#au-swap').addEventListener('click', () => showAuth(reg ? 'login' : 'register'));
+  $('#auth-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const body = { email: $('#au-email').value.trim(), password: $('#au-pass').value };
+    if (reg) { body.name = $('#au-name').value.trim(); body.code = $('#au-code').value.trim(); }
+    $('#au-btn').disabled = true; $('#lock-msg').textContent = '';
+    const r = await post(reg ? 'api/register' : 'api/login', body);
+    if (r.ok && r.body.user) { setAccount(r.body.user); return location.replace('./'); }
+    $('#au-btn').disabled = false;
+    $('#lock-msg').textContent = AUTH_ERR[r.body.error] || (r.status ? 'Coś poszło nie tak. Spróbuj ponownie.' : 'Brak połączenia z serwerem.');
+  });
 }
-function tryUnlock() {
-  if (Date.now() < +store.get(LOCK_KEY) || Date.now() < memLockUntil) return;
-  const input = $('#lock-code');
-  if (input.value === APP_CODE) {
-    store.set(UNLOCK_KEY, '1'); memUnlocked = true;
-    $('#lock').hidden = true; $('#lock').innerHTML = '';
-    document.body.classList.remove('locked');
-    render();
-    return;
+function showPaywall(waiting) {
+  gate(`<div class="lock-box auth"><img src="favicon.svg" alt="" width="84" height="84">
+    <h1>Cześć, ${esc(USER)}!</h1>
+    ${waiting ? '<p class="muted">Potwierdzam płatność… To potrwa chwilę.</p>'
+    : account.pay ? `<p class="muted">Do startu brakuje tylko subskrypcji: <b style="color:var(--text)">9 zł za pierwszy miesiąc</b>, potem 49 zł miesięcznie. Rezygnujesz, kiedy chcesz.</p>
+      <p id="lock-msg" role="alert"></p><button class="btn" id="pay-btn">${account.status ? 'Wznów subskrypcję' : 'Zacznij za 9 zł'}</button>`
+    : '<p class="muted">Twoje konto jest gotowe, ale zapisy jeszcze nie ruszyły. Dam znać, gdy będzie można zacząć.</p>'}
+    <button type="button" class="btn ghost" id="pay-out">Wyloguj</button></div>`);
+  $('#pay-out').addEventListener('click', async () => { await post('api/logout', {}); store.set(ACCOUNT_KEY, ''); location.replace('./'); });
+  const btn = $('#pay-btn');
+  if (btn) btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    const r = await post('api/checkout', {});
+    if (r.ok && r.body.url) { location.href = r.body.url; return; }
+    btn.disabled = false; $('#lock-msg').textContent = 'Nie udało się otworzyć płatności. Spróbuj ponownie.';
+  });
+}
+// Sprawdza konto na serwerze: wylogowanie, zmiana imienia albo dostępu.
+async function refreshAccount() {
+  if (!account) return;
+  let res;
+  try { res = await fetch('api/me'); } catch { return; } // offline – zostaje kopia z urządzenia
+  if (res.status === 401) { store.set(ACCOUNT_KEY, ''); return location.replace('./'); }
+  if (!res.ok) return;
+  const u = (await res.json()).user, before = account;
+  setAccount(u);
+  if (u.name !== before.name || u.access !== before.access) return location.reload();
+  return u;
+}
+async function boot() {
+  const q = new URLSearchParams(location.search);
+  if (LOCAL) return render();
+  if (!account) return showAuth(q.has('rejestracja') ? 'register' : 'login');
+  if (account.access) { render(); syncNow(true); refreshAccount(); return; }
+  if (q.has('oplacono')) { // powrót z płatności: potwierdzenie ze Stripe może przyjść chwilę później
+    showPaywall(true);
+    for (let i = 0; i < 10; i++) { await new Promise((r) => setTimeout(r, 2000)); await refreshAccount(); }
   }
-  memLockUntil = Date.now() + LOCK_SECONDS * 1000;
-  store.set(LOCK_KEY, String(memLockUntil));
-  input.value = '';
-  lockTick();
+  showPaywall();
+  refreshAccount();
 }
-let memLockUntil = 0;
-function lockTick() {
-  const input = $('#lock-code');
-  if (!input) return;
-  const left = Math.ceil((Math.max(+store.get(LOCK_KEY) || 0, memLockUntil) - Date.now()) / 1000);
-  const wait = left > 0;
-  if (input.disabled !== wait) { input.disabled = $('#lock-btn').disabled = wait; if (!wait) input.focus(); }
-  $('#lock-msg').textContent = wait ? `Błędny kod. Spróbuj ponownie za ${left} s.` : '';
-}
-setInterval(lockTick, 250);
 
 /* ---------- Eksport historii ---------- */
 function download(blob, name) {
@@ -1388,14 +1446,34 @@ const actions = {
   },
   import() { $('#import-file').click(); },
   reset() {
-    if ($('#reset-code').value.trim() !== RESET_CODE) return toast('Błędny kod');
+    if ($('#reset-code').value.trim().toUpperCase() !== RESET_WORD) return toast(`Wpisz ${RESET_WORD}, aby potwierdzić`);
     state = { v: 1, sessions: [], breaks: [], active: null, itv: null, updatedAt: 0 };
     draft = null; ui.summary = null;
     save(); toast('Dane zresetowane'); go('plan');
   },
-  'save-token'() {
-    store.set(TOKEN_KEY, $('#token').value.trim());
-    syncNow(true).then(render);
+  async 'acc-name'() {
+    const name = $('#acc-name').value.trim();
+    if (!name) return toast('Wpisz imię');
+    const r = await post('api/me', { name }, 'PATCH');
+    if (!r.ok) return toast('Nie udało się zapisać imienia');
+    setAccount(r.body.user); location.reload();
+  },
+  async 'acc-pass'() {
+    const next = $('#pass-new').value;
+    if (next.length < 8) return toast('Nowe hasło musi mieć co najmniej 8 znaków');
+    const r = await post('api/password', { current: $('#pass-cur').value, next });
+    toast(r.ok ? 'Hasło zmienione' : r.status === 401 ? 'Obecne hasło jest błędne' : 'Nie udało się zmienić hasła');
+    if (r.ok) render();
+  },
+  async 'acc-portal'() {
+    const r = await post('api/portal', {});
+    if (r.ok && r.body.url) location.href = r.body.url; else toast('Nie udało się otworzyć ustawień subskrypcji');
+  },
+  async 'acc-logout'() {
+    if (!(await ask('Wylogować? Dane zostają na koncie.', 'Wyloguj'))) return;
+    await syncNow();
+    await post('api/logout', {});
+    store.set(ACCOUNT_KEY, ''); location.replace('./');
   },
 };
 
@@ -1420,24 +1498,19 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ---------- Kopia na serwerze (opcjonalna) ---------- */
-const sync = { available: false, checked: false, status: 'nie połączono', dirty: false, timer: null };
+const sync = { status: 'nie połączono', dirty: false, timer: null, pulled: false };
 function scheduleSync() {
   sync.dirty = true;
   clearTimeout(sync.timer);
   sync.timer = setTimeout(() => syncNow(), 1500);
 }
 async function syncNow(pull) {
-  const token = store.get(TOKEN_KEY);
+  if (!account || !account.access) return;
   try {
-    if (!sync.checked) {
-      sync.available = (await (await fetch('api/status')).json()).sync;
-      sync.checked = true;
-    }
-    if (!sync.available || !token) { sync.status = token ? 'wyłączona na serwerze' : 'podaj hasło'; return; }
-    const headers = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
     if (pull || !sync.pulled) {
-      const res = await fetch('api/data', { headers });
-      if (res.status === 401) { sync.status = 'błędne hasło'; return; }
+      const res = await fetch('api/data');
+      if (res.status === 401 || res.status === 402) return refreshAccount();
+      if (!res.ok) throw new Error();
       const remote = (await res.json()).data;
       sync.pulled = true;
       if (remote && remote.updatedAt > state.updatedAt) {
@@ -1448,13 +1521,13 @@ async function syncNow(pull) {
       } else if (!remote || remote.updatedAt < state.updatedAt) sync.dirty = true;
     }
     if (sync.dirty) {
-      const res = await fetch('api/data', { method: 'PUT', headers, body: JSON.stringify(state) });
-      if (res.status === 401) { sync.status = 'błędne hasło'; return; }
+      const res = await fetch('api/data', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) });
+      if (res.status === 401 || res.status === 402) return refreshAccount();
       if (!res.ok) throw new Error();
       sync.dirty = false;
     }
     sync.status = 'zsynchronizowano ' + new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
-  } catch { sync.status = 'offline — spróbuję ponownie'; }
+  } catch { sync.status = 'offline, spróbuję ponownie'; }
 }
 window.addEventListener('online', () => syncNow());
 
@@ -1464,5 +1537,4 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => state);
 if (hot && hot.data && Array.isArray(hot.data.sessions) && hot.data.updatedAt > state.updatedAt) state = hot.data;
 if (state.active) ui.view = 'workout';
-if (isUnlocked()) render(); else showLock();
-syncNow(true);
+boot();

@@ -472,3 +472,9 @@ body.locked #view, body.locked #tabs { display: none; }
 @keyframes drawLn { to { stroke-dashoffset: 0; } } @keyframes fadeInPt { to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .setpop, .btn.just-done, .chart.draw .ln, .chart.draw .pt { animation: none; opacity: 1; stroke-dashoffset: 0; } }
 .exsheet-head h1 { min-width: 0; }
+
+/* ---------- Logowanie ---------- */
+.lock-box.auth { gap: 10px; }
+.lock-box.auth .set-input { text-align: left; font-size: 17px; }
+.lock-box.auth .btn { width: 100%; }
+.lock-box.auth p.muted { line-height: 1.45; }
