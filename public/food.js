@@ -72,7 +72,9 @@ const DIETS = [['all', 'Wszystkie'], ['mieso', 'Mięso'], ['ryba', 'Ryby'], ['we
 const FREE = [['gluten', 'Bez glutenu'], ['nabial', 'Bez nabiału'], ['jajka', 'Bez jajek'], ['orzechy', 'Bez orzechów'], ['soja', 'Bez soi']];
 // Filtry przepisów są zapisane razem z danymi użytkownika, więc zostają po zamknięciu aplikacji i na innych urządzeniach.
 const foodPrefs = () => state.foodPrefs || { diet: 'all', free: [] };
-const recipeFits = (r, f) => (f.diet === 'all' || (f.diet === 'vegan' ? r.vegan : r.diet === f.diet)) && !f.free.some((a) => r.has.includes(a));
+const isFav = (id) => (state.foodFav || []).includes(id);
+const favBtn = (id) => `<button class="fav ${isFav(id) ? 'on' : ''}" data-action="food-fav" data-id="${id}" aria-pressed="${isFav(id)}" aria-label="Ogień: dodaj do ulubionych">🔥</button>`;
+const recipeFits = (r, f) => (!f.fav || isFav(r.id)) && (f.diet === 'all' || (f.diet === 'vegan' ? r.vegan : r.diet === f.diet)) && !f.free.some((a) => r.has.includes(a));
 
 // [id, posiłek, nazwa, dieta, minuty, składniki {id: gramy}, dodatki, kroki]
 const RECIPES = [
@@ -261,10 +263,10 @@ function foodRecipes() {
     const list = RECIPES.filter((r) => r.meal === k && recipeFits(r, f));
     const goal = t ? `około ${Math.round(t.kcal * share / 10) * 10} kcal · ${Math.round(t.p * share)} g białka` : `${list.length} przepisów`;
     return `<section class="mealrow"><div class="row spread mealhead"><h2>${name}</h2><span class="eyebrow">${goal}</span></div>
-      <div class="slider" tabindex="0" role="group" aria-label="${name}: przepisy, przewiń w bok">${list.map((r) => { const m = macros(scaleRecipe(r, t).ing); return `<button class="recipe" data-action="recipe" data-id="${r.id}">${foodImg(r)}<span class="recipe-body"><b>${r.name}</b><small>${r.min} min · ${Math.round(m.kcal)} kcal · ${Math.round(m.p)} g białka</small></span></button>`; }).join('') || '<p class="muted" style="padding:12px 4px">Brak przepisów przy tych filtrach. Wyłącz któryś z nich.</p>'}</div></section>`;
+      <div class="slider" tabindex="0" role="group" aria-label="${name}: przepisy, przewiń w bok">${list.map((r) => { const m = macros(scaleRecipe(r, t).ing); return `<div class="rwrap"><button class="recipe" data-action="recipe" data-id="${r.id}">${foodImg(r)}<span class="recipe-body"><b>${r.name}</b><small>${r.min} min · ${Math.round(m.kcal)} kcal · ${Math.round(m.p)} g białka</small></span></button>${favBtn(r.id)}</div>`; }).join('') || `<p class="muted" style="padding:12px 4px">${f.fav ? 'Brak ulubionych w tym rzędzie. Oznacz danie ogniem 🔥, żeby je tu zobaczyć.' : 'Brak przepisów przy tych filtrach. Wyłącz któryś z nich.'}</p>`}</div></section>`;
   };
   return `${head}
-    <div class="dietchips" role="group" aria-label="Filtry przepisów">${DIETS.map(([k, n]) => `<button data-action="food-diet" data-t="${k}" aria-pressed="${f.diet === k}" class="${f.diet === k ? 'on' : ''}">${n}</button>`).join('')}<i></i>${FREE.map(([k, n]) => `<button data-action="food-free" data-t="${k}" aria-pressed="${f.free.includes(k)}" class="${f.free.includes(k) ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div class="dietchips" role="group" aria-label="Filtry przepisów"><button data-action="food-favs" aria-pressed="${!!f.fav}" class="${f.fav ? 'on' : ''}">🔥 Ulubione${(state.foodFav || []).length ? ' · ' + state.foodFav.length : ''}</button><i></i>${DIETS.map(([k, n]) => `<button data-action="food-diet" data-t="${k}" aria-pressed="${f.diet === k}" class="${f.diet === k ? 'on' : ''}">${n}</button>`).join('')}<i></i>${FREE.map(([k, n]) => `<button data-action="food-free" data-t="${k}" aria-pressed="${f.free.includes(k)}" class="${f.free.includes(k) ? 'on' : ''}">${n}</button>`).join('')}</div>
     ${MEALS.map(row).join('')}`;
 }
 // Wartości jednego składnika dla jego gramatury w tym przepisie.
@@ -272,7 +274,7 @@ const ingMacro = (id, g) => { const x = FOOD[id], v = (i) => Math.round(x[i] * g
 function foodRecipe(r) {
   const t = foodTargets(state.food);
   const s = scaleRecipe(r, t), m = macros(s.ing);
-  return `<div class="rmodal-head"><h2 id="rmodal-title">${r.name}</h2><button class="icon-btn" data-action="recipe-close" aria-label="Zamknij przepis">✕</button></div>
+  return `<div class="rmodal-head"><h2 id="rmodal-title">${r.name}</h2><span class="row" style="gap:8px">${favBtn(r.id)}<button class="icon-btn" data-action="recipe-close" aria-label="Zamknij przepis">✕</button></span></div>
     ${foodImg(r)}
     <div class="card"><p class="eyebrow">${MEALS.find((x) => x[0] === r.meal)[1]} · ${r.min} min · ${r.diet === 'mieso' ? 'mięso' : r.diet === 'ryba' ? 'ryba' : r.vegan ? 'wegańskie' : 'wege'}${FREE.filter(([k]) => k === 'gluten' || k === 'nabial').filter(([k]) => !r.has.includes(k)).map(([, n]) => ' · ' + n.toLowerCase()).join('')} · ${s.scaled ? 'porcja policzona pod Ciebie' : 'porcja standardowa'}</p>${macroRow(m)}
       ${s.scaled ? `<p class="muted small" style="margin-top:8px">Cel na ten posiłek: ${Math.round(s.target.kcal)} kcal i ${Math.round(s.target.p)} g białka.${m.p < s.target.p * 0.9 ? ` Do celu brakuje około ${Math.round(s.target.p - m.p)} g białka. Dołóż trochę więcej głównego źródła białka z tego przepisu.` : ''}</p>` : '<button class="btn ghost" style="margin-top:12px;width:100%" data-action="food-tab" data-t="calc">Dopasuj porcję do siebie</button>'}</div>
@@ -329,10 +331,19 @@ function openRecipe(id, from) {
 }
 // Pasek filtrów przewija się w bok: po przerysowaniu wraca w to samo miejsce.
 const keepChips = () => { const el = document.querySelector('.dietchips'), x = el ? el.scrollLeft : 0; return () => { const n = document.querySelector('.dietchips'); if (n) n.scrollLeft = x; }; };
+const keepRows = () => { const xs = [...document.querySelectorAll('.slider')].map((s) => s.scrollLeft); return () => document.querySelectorAll('.slider').forEach((s, i) => { s.scrollLeft = xs[i] || 0; }); };
 const FOOD_ACTIONS = {
   'food-tab'(el) { closeRecipe(); ui.foodTab = el.dataset.t; render(); window.scrollTo(0, 0); },
   'food-diet'(el) { const x = keepChips(); state.foodPrefs = { ...foodPrefs(), diet: el.dataset.t }; save(); render(); x(); },
   'food-free'(el) { const x = keepChips(); const f = foodPrefs(), k = el.dataset.t; state.foodPrefs = { ...f, free: f.free.includes(k) ? f.free.filter((a) => a !== k) : [...f.free, k] }; save(); render(); x(); },
+  'food-favs'() { const x = keepChips(); const f = foodPrefs(); state.foodPrefs = { ...f, fav: !f.fav }; save(); render(); x(); },
+  'food-fav'(el) {
+    const id = el.dataset.id, on = !isFav(id), keep = keepRows();
+    state.foodFav = on ? [...(state.foodFav || []), id] : state.foodFav.filter((x) => x !== id); save();
+    const x = keepChips(); render(); x(); keep(); // lista się przerysowuje, rzędy wracają na swoje miejsce
+    const m = document.querySelector('#rmodal .fav'); if (m) { m.classList.toggle('on', on); m.setAttribute('aria-pressed', on); }
+    toast(on ? 'Dodane do ulubionych 🔥' : 'Usunięte z ulubionych');
+  },
   'food-info-x'() { state.foodPrefs = { ...foodPrefs(), infoOff: true }; save(); render(); toast(foodTargets(state.food) ? 'Ukryte. Cel zmienisz w zakładce Kalkulator.' : 'Ukryte. Zapotrzebowanie policzysz w zakładce Kalkulator.'); },
   recipe(el) { openRecipe(el.dataset.id, el); },
   'recipe-close'() { closeRecipe(); },

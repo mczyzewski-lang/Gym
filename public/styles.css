@@ -549,7 +549,13 @@ body.locked #view, body.locked #tabs { display: none; }
 .slider { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 16px; margin: 0 -16px; padding: 2px 16px 10px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .slider::-webkit-scrollbar { display: none; }
 .slider:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; border-radius: 18px; }
-.slider .recipe { flex: 0 0 44%; max-width: 220px; scroll-snap-align: start; }
+.slider .rwrap { flex: 0 0 44%; max-width: 220px; scroll-snap-align: start; position: relative; display: flex; }
+.slider .recipe { width: 100%; }
+.fav { width: 44px; height: 44px; border-radius: 50%; font-size: 20px; line-height: 1; background: rgba(13,20,23,.72); border: 2px solid rgba(255,255,255,.18); filter: grayscale(1); opacity: .75; transition: transform .15s, filter .15s, opacity .15s; }
+.fav.on { filter: none; opacity: 1; border-color: var(--orange); background: rgba(40,22,8,.85); transform: scale(1.08); }
+.fav:active { transform: scale(.9); }
+.rwrap .fav { position: absolute; top: 8px; right: 8px; }
+@media (prefers-reduced-motion: reduce) { .fav { transition: none; } }
 .slider .recipe-body { padding: 8px 10px 10px; }
 .slider .recipe-body b { font-size: 14px; }
 .slider .recipe-body small { font-size: 12px; }
