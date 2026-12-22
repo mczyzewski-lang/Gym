@@ -395,3 +395,27 @@ body.locked #view, body.locked #tabs { display: none; }
 .subtabs { margin-bottom: 16px; }
 .subtabs button.on { border-color: var(--blue); color: var(--blue); background: color-mix(in srgb, var(--blue) 14%, var(--bg)); }
 .unit + .unit { margin-top: 6px; }
+
+/* odznaki-neony: zgaszone rurki, po zdobyciu świecą */
+.neon-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 8px; margin-top: 14px; }
+.neon-tile { position: relative; text-align: center; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.neon-tile b { font-size: 14px; line-height: 1.2; margin-top: 4px; color: var(--muted); text-wrap: balance; }
+.neon-tile.on b { color: var(--text); }
+.neon-tile small { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 2px; text-wrap: balance; }
+.neon { width: 100%; max-width: 104px; height: auto; overflow: visible; }
+.neon path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.neon text { font-family: var(--font); font-weight: 800; }
+.neon .glow path { stroke: var(--c); stroke-width: 5; }
+.neon .glow text { fill: var(--c); stroke: var(--c); stroke-width: 2.5; stroke-linejoin: round; }
+.neon .core path { stroke: #fff; stroke-width: 1.8; }
+.neon .core text { fill: #fff; }
+.neon.on .glow { filter: drop-shadow(0 0 2px var(--c)) drop-shadow(0 0 7px var(--c)) drop-shadow(0 0 16px var(--c)); }
+.neon.off .glow path { stroke: #26333a; }
+.neon.off .glow text { fill: #26333a; stroke: #26333a; }
+.neon.off .core path { stroke: #36454d; stroke-width: 1.2; }
+.neon.off .core text { fill: #36454d; }
+.neon.flicker { animation: flicker 1.6s linear 1; }
+@keyframes flicker { 0%, 12%, 20%, 34% { opacity: .15; } 6%, 16%, 28%, 42%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .neon.flicker { animation: none; } }
+.new-tag { position: absolute; top: -6px; right: 2px; z-index: 1; background: var(--blue); color: var(--ink); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; border-radius: 6px; padding: 2px 6px; }
+.badges:first-of-type { border-top: 0; }

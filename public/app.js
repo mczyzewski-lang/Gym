@@ -194,13 +194,31 @@ function game() {
   const pull = Math.max(0, ...history(GOAL_EX).flatMap((h) => h.sets.filter((x) => !x.w).map((x) => x.r)));
   return { streak, best, perfect, bestPerfect, weekNo, total: state.sessions.length, pull, done: byWeek[curKey] || new Set(), onBreak: breakOn(today()), vacGot: vacGot[curKey] || 0, vacNeed: vacNeed(cur[0]) };
 }
+// Odznaki-neony: zgaszone, dopóki nie zdobyte; potem świecą w kolorze swojej rodziny.
 const BADGES = [
-  { key: 'best', title: 'Treningi z rzędu', levels: [3, 5, 10, 20, 30, 50], color: 'orange', name: (n) => `${n} treningów z rzędu` },
-  { key: 'bestPerfect', title: 'Pełne tygodnie z rzędu', levels: [1, 2, 4, 8, 12], color: 'teal', name: (n) => (n === 1 ? 'Pełny tydzień 5/5' : `${n} pełne tygodnie z rzędu`) },
-  { key: 'total', title: 'Wszystkie treningi', levels: [1, 10, 25, 50, 100], color: 'blue', name: (n) => (n === 1 ? 'Pierwszy trening' : `${n} treningów`) },
-  { key: 'pull', title: 'Podciągnięcia w jednej serii', levels: [6, 8, 10, 12], color: 'green', name: (n) => `${n} podciągnięć w serii` },
+  { key: 'best', title: 'Treningi z rzędu', levels: [3, 5, 10, 20, 30, 50], neon: '#ff7a1a', shape: 'flame',
+    titles: ['Rozgrzany', 'Na fali', 'Maszyna', 'Nie do zatrzymania', 'Żelazna wola', 'Legenda'], name: (n) => `${n} treningów z rzędu` },
+  { key: 'bestPerfect', title: 'Pełne tygodnie z rzędu', levels: [1, 2, 4, 8, 12], neon: '#c77dff', shape: 'calendar',
+    titles: ['Pełny tydzień', 'Dwa z rzędu', 'Miesiąc bez pudła', 'Dwa miesiące', 'Kwartał mistrza'], name: (n) => (n === 1 ? 'Tydzień 5/5' : `${n} tyg. 5/5 z rzędu`) },
+  { key: 'total', title: 'Wszystkie treningi', levels: [1, 10, 25, 50, 100], neon: '#3fb6ff', shape: 'shield',
+    titles: ['Pierwszy krok', 'Dycha', 'Ćwierć setki', 'Półsetka', 'Setka'], name: (n) => (n === 1 ? 'Pierwszy trening' : `${n} treningów`) },
+  { key: 'pull', title: 'Podciągnięcia w jednej serii', levels: [6, 8, 10, 12], neon: '#5cff7a', shape: 'bar',
+    titles: ['Sześć czystych', 'Ósemka', 'Dziesiątka', 'Gotowy na muscle-up'], name: (n) => `${n} podciągnięć w serii` },
 ];
-const earnedBadges = (g = game()) => BADGES.flatMap((b) => b.levels.filter((n) => g[b.key] >= n).map((n) => b.name(n)));
+const NEON_SHAPES = {
+  flame: { d: ['M50 7 C56 26 80 38 80 62 A30 30 0 0 1 20 62 C20 50 26 41 32 35 C34 44 39 49 44 51 C42 32 44 18 50 7 Z'], y: 74, size: 24 },
+  calendar: { d: ['M28 22 H72 A12 12 0 0 1 84 34 V76 A12 12 0 0 1 72 88 H28 A12 12 0 0 1 16 76 V34 A12 12 0 0 1 28 22 Z', 'M16 42 H84', 'M34 13 V29', 'M66 13 V29'], y: 76, size: 27 },
+  shield: { d: ['M50 8 L84 21 V50 C84 70 69 85 50 93 C31 85 16 70 16 50 V21 Z', 'M39 33 H61', 'M36 26 V40', 'M64 26 V40'], y: 73, size: 23 },
+  bar: { d: ['M10 18 H90', 'M20 18 V92', 'M80 18 V92', 'M38 18 L43 42 H57 L62 18', 'M50 26 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0'], y: 80, size: 25 },
+};
+function neon(b, n, on, cls = '') {
+  const sh = NEON_SHAPES[b.shape];
+  const size = String(n).length > 2 ? sh.size - 6 : sh.size;
+  const art = sh.d.map((d) => `<path d="${d}"/>`).join('') + `<text x="50" y="${sh.y}" text-anchor="middle" font-size="${size}">${n}</text>`;
+  return `<svg class="neon ${on ? 'on' : 'off'} ${cls}" viewBox="-8 -8 116 116" style="--c:${b.neon}" aria-hidden="true"><g class="glow">${art}</g><g class="core">${art}</g></svg>`;
+}
+const allBadges = (g = game()) => BADGES.flatMap((b) => b.levels.map((n, i) => ({ id: `${b.key}-${n}`, b, n, title: b.titles[i], desc: b.name(n), on: g[b.key] >= n })));
+const earnedBadges = (g = game()) => allBadges(g).filter((x) => x.on);
 
 /* ---------- Progresja ćwiczenia ---------- */
 function progression(e) {
@@ -378,11 +396,11 @@ async function finishWorkout() {
       const before = history(e.id), mine = a.sets[e.id];
       return mine.length && before.length && score(bestSet(mine)) > Math.max(...before.map((h) => score(bestSet(h.sets))));
     }).length;
-    const had = earnedBadges();
+    const had = earnedBadges().map((x) => x.id);
     state.sessions.push(sess);
     const g = game();
     ui.summary = {
-      streak: g.streak, badges: earnedBadges(g).filter((x) => !had.includes(x)),
+      streak: g.streak, badges: earnedBadges(g).filter((x) => !had.includes(x.id)).map((x) => x.id),
       dayId: a.dayId, sets: done, records,
       min: Math.max(1, Math.round((sess.end - sess.start) / 60000)),
       kg: Math.round(Object.values(a.sets).flat().reduce((n, x) => n + x.w * x.r, 0)),
@@ -632,8 +650,14 @@ function viewSummary() {
     <p class="muted" style="margin-top:6px">${day.name} zaliczone${m.records ? ` · nowe rekordy: ${m.records}` : ''}</p>
     <div class="tiles"><div class="tile"><b>${m.sets}</b><span>serii</span></div><div class="tile"><b>${m.min}</b><span>minut</span></div><div class="tile"><b>${fmtNum(m.kg)}</b><span>kg razem</span></div></div>
     <p class="stat fire" style="justify-content:center;font-size:22px;margin-bottom:${m.badges.length ? 10 : 24}px">${ICON.fire}${m.streak} z rzędu</p>
-    ${m.badges.map((b) => `<p style="color:var(--gold);font-weight:800;margin-bottom:10px">Nowa odznaka: ${b}</p>`).join('')}
+    ${m.badges.length ? `<p class="eyebrow" style="color:var(--gold)">Nowa odznaka</p><div class="neon-grid" style="justify-content:center;margin-bottom:14px">${allBadges().filter((x) => m.badges.includes(x.id)).map((x) => badgeTile(x, true)).join('')}</div>` : ''}
     <button class="btn" data-action="summary-done">Dalej</button></div>`;
+}
+
+function badgeTile(x, isNew) {
+  return `<div class="neon-tile ${x.on ? 'on' : ''}" role="img" aria-label="${x.title}: ${x.desc}${x.on ? ', zdobyta' : ', do zdobycia'}">
+    ${isNew ? '<span class="new-tag">Nowa</span>' : ''}${neon(x.b, x.n, x.on, isNew ? 'flicker' : '')}
+    <b>${x.title}</b><small>${x.desc}</small></div>`;
 }
 
 function viewPath() {
@@ -688,17 +712,21 @@ function viewPath() {
       ${nodes}${vacNodes}<div class="node chest ${full ? 'done' : 'locked'}" style="transform:translateX(${46 * side}px)"><div class="hit"><span class="disc">5/5</span><span class="cap">${full ? 'Pełny tydzień' : 'Nagroda za pełny tydzień'}</span></div></div></div>`;
   };
 
+  const list = allBadges(g);
+  const seen = state.seenBadges || [];
+  const fresh = list.filter((x) => x.on && !seen.includes(x.id)).map((x) => x.id);
   const badges = BADGES.map((b) => {
     const have = g[b.key], nxt = b.levels.find((n) => n > have);
-    return `<div class="badges" data-color="${b.color}"><div class="row spread"><b>${b.title}</b><span class="muted small">${nxt ? `masz ${have} · następna za ${nxt - have}` : 'komplet'}</span></div>
-      <div class="medals">${b.levels.map((n) => `<span class="medal ${have >= n ? 'on' : ''}" role="img" aria-label="${b.name(n)}${have >= n ? ', zdobyta' : ', do zdobycia'}">${n}</span>`).join('')}</div></div>`;
+    return `<div class="badges"><div class="row spread"><b>${b.title}</b><span class="muted small">${nxt ? `masz ${have} · następna za ${nxt - have}` : 'komplet'}</span></div>
+      <div class="neon-grid">${list.filter((x) => x.b === b).map((x) => badgeTile(x, fresh.includes(x.id))).join('')}</div></div>`;
   }).join('');
   const onBadges = ui.pathTab === 'badges';
+  if (onBadges && fresh.length) setTimeout(() => { state.seenBadges = seen.concat(fresh); save(); }, 0);
   const count = earnedBadges(g).length, all = BADGES.reduce((n, b) => n + b.levels.length, 0);
 
   return `<div class="top"><div class="hello"><p>${USER}</p><h1>Ścieżka</h1></div><button class="icon-btn" data-action="settings" aria-label="Ustawienia">⚙</button></div>
     <div class="seg subtabs" role="tablist"><button role="tab" aria-selected="${!onBadges}" data-action="path-tab" data-t="path" class="${onBadges ? '' : 'on'}">Ścieżka</button>
-      <button role="tab" aria-selected="${onBadges}" data-action="path-tab" data-t="badges" class="${onBadges ? 'on' : ''}">Odznaki ${count}/${all}</button></div>
+      <button role="tab" aria-selected="${onBadges}" data-action="path-tab" data-t="badges" class="${onBadges ? 'on' : ''}">Odznaki ${count}/${all}${fresh.length ? ' •' : ''}</button></div>
     ${onBadges
       ? `<div class="card"><div class="row spread"><h2 style="font-size:20px;color:var(--text)">Odznaki</h2><span class="stat" style="color:var(--gold)">${count}/${all}</span></div>${badges}</div>`
       : head + [0, 1, 2, 3, 4, 5].map(unit).join('') + '<p class="muted small" style="text-align:center;margin-bottom:10px">Kolejne tygodnie pojawią się tutaj same.</p>'}`;
