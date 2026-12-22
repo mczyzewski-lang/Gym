@@ -38,3 +38,11 @@ Plan jest na początku pliku `public/app.js` (tablica `DAYS`). Po zmianie plikó
 Zdjęcia ćwiczeń pochodzą z [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (domena publiczna, Unlicense). Czcionka Nunito jest na licencji SIL Open Font License 1.1.
 - Animacja 3D odznak: three.js (licencja MIT), plik `public/vendor/three.module.min.js`.
 - Efekty dźwiękowe w `public/sfx` wygenerowane w ElevenLabs (Sound Effects), kwestie mówione w `public/sfx/voice` – ElevenLabs Text to Speech, głos „Agnieszka”.
+
+## Strona sprzedażowa
+
+Pod `/start/` jest landing (plik `public/start/index.html`), teksty reklam są w `marketing/reklamy.md`. Warianty nagłówka: `?k=trener`, `sekret`, `bez`, `nuda`, `gra`.
+
+- `CHECKOUT_URL` – link do płatności (np. Stripe Payment Link). Gdy ustawiony, przyciski prowadzą do płatności. Bez niego strona zbiera e-maile na listę oczekujących.
+- `CONTACT_EMAIL` – adres kontaktowy pokazywany na stronie.
+- Lista zapisanych: `GET /api/leads` z nagłówkiem `Authorization: Bearer APP_TOKEN` (plik `leads.jsonl` w katalogu danych; na Railway potrzebny wolumen, inaczej znika przy wdrożeniu).

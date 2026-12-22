@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rutyna – jeden plan na pierwszy rok siłowni</title>
+<meta name="description" content="Jeden sprawdzony plan, seria po serii, z grywalizacją, która trzyma Cię przy rutynie. Pierwszy miesiąc 9 zł, potem 49 zł miesięcznie.">
+<meta name="theme-color" content="#0d1417">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Rutyna – jeden plan na pierwszy rok siłowni">
+<meta property="og:description" content="W pierwszym roku nie potrzebujesz nowego planu co tydzień. Potrzebujesz rutyny, której nie odpuścisz.">
+<meta property="og:image" content="../icon-512.png">
+<style>
+@font-face { font-family: Nunito; src: url(../fonts/nunito-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: Nunito; src: url(../fonts/nunito-latin-wght-normal.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; }
+:root { color-scheme: dark; --bg: #0d1417; --raised: #172329; --line: #2c3b44; --text: #f1f7fb; --muted: #a3b3bd; --hot: #ff7a1a; --gold: #ffd23f; --pink: #d63384; --violet: #7a2bd6; --green: #93d333; --green-d: #6fa521; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 500 17px/1.55 Nunito, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+.wrap { width: min(1080px, 100% - 40px); margin-inline: auto; }
+h1, h2, h3 { line-height: 1.12; margin: 0; font-weight: 900; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(34px, 6.4vw, 62px); }
+h2 { font-size: clamp(27px, 4.2vw, 42px); }
+h3 { font-size: 20px; }
+p { margin: 0; text-wrap: pretty; }
+.eyebrow { font-size: 13px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.muted { color: var(--muted); }
+.grad { background: linear-gradient(95deg, var(--gold), var(--hot) 45%, var(--pink) 80%, #b05cff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+header.bar { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 21px; text-decoration: none; }
+.brand img { width: 36px; height: 36px; border-radius: 10px; }
+.bar .mini { font-weight: 800; font-size: 15px; text-decoration: none; padding: 10px 16px; border: 2px solid var(--line); border-radius: 14px; }
+
+.hero { position: relative; padding: 34px 0 70px; overflow: hidden; }
+.hero::before { content: ""; position: absolute; inset: -20% -10% auto; height: 620px; background: radial-gradient(closest-side at 72% 45%, rgba(255,122,26,.26), transparent 70%), radial-gradient(closest-side at 22% 30%, rgba(122,43,214,.28), transparent 70%); pointer-events: none; }
+.hero .wrap { position: relative; display: grid; grid-template-columns: 1.08fr .92fr; gap: 44px; align-items: center; }
+.hero p.lead { font-size: clamp(18px, 2.1vw, 21px); color: #d5e0e7; margin-top: 20px; max-width: 34em; }
+.cta-row { margin-top: 30px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.btn { appearance: none; border: 0; cursor: pointer; font: 900 18px/1 Nunito, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #10210a; background: var(--green); padding: 20px 30px; border-radius: 18px; box-shadow: 0 5px 0 var(--green-d); text-decoration: none; display: inline-block; transition: transform .08s, box-shadow .08s; }
+.btn:hover { filter: brightness(1.06); }
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--green-d); }
+.btn:focus-visible, .mini:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.price-note { font-size: 15px; color: var(--muted); max-width: 30em; }
+.price-note b { color: var(--text); }
+
+.phones { position: relative; height: 560px; }
+.phone { position: absolute; width: 250px; border-radius: 34px; border: 7px solid #24323a; background: #131f24; overflow: hidden; box-shadow: 0 30px 70px rgba(0,0,0,.55), 0 0 60px rgba(255,122,26,.12); }
+.phone.a { left: 2%; top: 30px; transform: rotate(-6deg); }
+.phone.b { right: 0; top: 0; transform: rotate(5deg); z-index: 2; }
+
+section { padding: 72px 0; }
+section.alt { background: #101a1e; border-block: 1px solid #1c2a31; }
+.head { max-width: 40em; margin-bottom: 36px; }
+.head p { margin-top: 14px; color: #cbd7de; font-size: 19px; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.card { background: var(--raised); border: 2px solid var(--line); border-radius: 22px; padding: 24px; }
+.card .n { font-weight: 900; font-size: 15px; color: var(--hot); letter-spacing: .1em; }
+.card h3 { margin: 10px 0 8px; }
+.card p { color: #c5d2da; font-size: 16px; }
+
+.split { display: grid; grid-template-columns: 300px 1fr; gap: 48px; align-items: center; }
+.split .phone { position: static; width: 100%; max-width: 300px; }
+ul.ticks { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 14px; }
+ul.ticks li { padding-left: 34px; position: relative; color: #dbe5eb; }
+ul.ticks li::before { content: ""; position: absolute; left: 0; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310210a' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/15px no-repeat; }
+ul.ticks li b { color: #fff; }
+.soon { display: inline-block; font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); border: 1.5px solid var(--gold); border-radius: 8px; padding: 1px 7px; margin-left: 6px; vertical-align: 2px; }
+
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.compare .card.hot { border-color: var(--hot); box-shadow: 0 0 50px rgba(255,122,26,.13); }
+.compare ul { margin: 14px 0 0; padding-left: 20px; color: #c5d2da; display: grid; gap: 8px; }
+
+.pricing { text-align: center; }
+.pricebox { max-width: 520px; margin: 0 auto; background: var(--raised); border: 2px solid var(--hot); border-radius: 28px; padding: 36px 28px; box-shadow: 0 0 80px rgba(255,122,26,.14); }
+.big { font-size: 74px; font-weight: 900; line-height: 1; margin: 10px 0 4px; }
+.big small { font-size: 26px; font-weight: 800; color: var(--muted); }
+.pricebox .then { color: #d5e0e7; margin-bottom: 24px; }
+.pricebox .btn { width: 100%; }
+.pricebox .fine { margin-top: 16px; font-size: 14px; color: var(--muted); }
+
+form.lead { display: none; margin-top: 18px; text-align: left; }
+form.lead.open { display: block; }
+form.lead label { font-weight: 800; font-size: 15px; display: block; margin-bottom: 8px; }
+form.lead .row { display: flex; gap: 10px; }
+form.lead input { flex: 1; min-width: 0; font: 600 17px Nunito, sans-serif; color: var(--text); background: #0f191d; border: 2px solid var(--line); border-radius: 14px; padding: 15px 16px; }
+form.lead button { font: 900 15px Nunito, sans-serif; text-transform: uppercase; letter-spacing: .04em; border: 0; border-radius: 14px; padding: 0 20px; background: var(--gold); color: #2a1e00; cursor: pointer; }
+form.lead .msg { margin-top: 10px; font-size: 15px; min-height: 1.4em; }
+form.lead .msg.ok { color: var(--green); font-weight: 800; }
+form.lead .msg.err { color: #ff8f8f; }
+form.lead .legal { margin-top: 8px; font-size: 13px; color: var(--muted); }
+
+details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+summary { cursor: pointer; font-weight: 800; font-size: 19px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--hot); font-weight: 900; font-size: 24px; line-height: 1; }
+details[open] summary::after { content: "–"; }
+details p { margin-top: 12px; color: #c5d2da; max-width: 46em; }
+footer { padding: 36px 0 60px; color: var(--muted); font-size: 14px; }
+footer p + p { margin-top: 10px; }
+
+@media (max-width: 860px) {
+  .hero .wrap { grid-template-columns: 1fr; gap: 26px; }
+  .phones { height: 430px; max-width: 420px; margin-inline: auto; width: 100%; }
+  .phone { width: 190px; border-radius: 28px; border-width: 6px; }
+  .cards, .compare { grid-template-columns: 1fr; }
+  .split { grid-template-columns: 1fr; gap: 28px; }
+  .split .phone { margin-inline: auto; max-width: 260px; }
+  .cta-row, .cta-row .btn { width: 100%; text-align: center; }
+  section { padding: 54px 0; }
+  form.lead .row { flex-direction: column; }
+  form.lead button { padding: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+<header class="bar wrap">
+  <a class="brand" href="#top"><img src="../favicon.svg" alt="" width="36" height="36">Rutyna</a>
+  <a class="mini" href="#cena">9 zł na start</a>
+</header>
+
+<main id="top">
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow" id="eyebrow">Pierwszy rok na siłowni</p>
+      <h1 id="headline" style="margin-top:14px">Ten sam trening przez 12 miesięcy. <span class="grad">I właśnie dlatego działa.</span></h1>
+      <p class="lead" id="lead">W pierwszym roku nie potrzebujesz nowego planu co tydzień ani trenera personalnego. Potrzebujesz kilku sprawdzonych ćwiczeń, dokładania ciężaru i rutyny, której nie odpuścisz. Rutyna to aplikacja, która Cię przy niej trzyma.</p>
+      <div class="cta-row">
+        <a class="btn" href="#cena" data-cta>Zacznij za 9 zł</a>
+        <p class="price-note"><b>9 zł za pierwszy miesiąc</b>, potem 49 zł miesięcznie. Rezygnujesz, kiedy chcesz.</p>
+      </div>
+    </div>
+    <div class="phones" aria-hidden="true">
+      <div class="phone a"><img src="odznaki.jpg" alt="" width="780" height="1600" loading="eager"></div>
+      <div class="phone b"><img src="trening.jpg" alt="" width="780" height="1600" loading="eager"></div>
+    </div>
+  </div>
+</div>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Niewygodna prawda</p>
+      <h2 style="margin-top:12px">Formy nie robi sprytny plan. Robi ją nudna powtarzalność.</h2>
+      <p>Początkujący rośnie od prostych rzeczy, robionych długo. Cała reszta to dodatki, które świetnie się sprzedają.</p>
+    </div>
+    <div class="cards">
+      <div class="card"><span class="n">01</span><h3>Te same ćwiczenia</h3><p>Podciąganie, wyciskanie, wiosłowanie, nogi. Kilkanaście ruchów wystarczy na cały pierwszy rok. Zmienianie planu co miesiąc tylko utrudnia sprawdzenie, czy robisz postęp.</p></div>
+      <div class="card"><span class="n">02</span><h3>Trochę więcej niż ostatnio</h3><p>Jedno powtórzenie albo 2,5 kg więcej. Żeby to robić, musisz wiedzieć, ile było poprzednio. Aplikacja pamięta to za Ciebie i podpowiada następny krok.</p></div>
+      <div class="card"><span class="n">03</span><h3>Nie odpuszczać</h3><p>Najlepszy plan przegrywa z przeciętnym, na który faktycznie chodzisz. Do tego sen i porządne jedzenie z odpowiednią ilością białka. Tyle.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <div class="phone"><img src="trening.jpg" alt="Ekran treningu: zdjęcie ćwiczenia, cel serii, ciężar, powtórzenia i przycisk „Seria zrobiona”" width="780" height="1600" loading="lazy"></div>
+    <div>
+      <p class="eyebrow">Na siłowni</p>
+      <h2 style="margin-top:12px">Otwierasz i wiesz, co robić. Seria po serii.</h2>
+      <ul class="ticks">
+        <li><b>Gotowy plan tygodnia</b>: góra, nogi, interwały i cardio. Kluczowe ćwiczenia oznaczone płomieniem, żebyś wiedział, czego nie pomijać.</li>
+        <li><b>Zdjęcie każdego ćwiczenia</b> i cel na serię. Bez zgadywania przy maszynie.</li>
+        <li><b>Ciężar podpowiedziany z ostatniego treningu</b> i wykres, jak rośnie z tygodnia na tydzień.</li>
+        <li><b>Stoper przerw</b>, który sam rusza po serii i daje znać, kiedy wracać.</li>
+        <li><b>Plan minimum bez siłowni</b> na wyjazdy oraz przerwy na urlop i chorobę, które nie kasują Twojej serii.</li>
+        <li>Proste zasady jedzenia pod budowanie formy <span class="soon">w przygotowaniu</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">Motywacja</p>
+      <h2 style="margin-top:12px">Wciąga jak gra. Tylko że rosną Ci plecy.</h2>
+      <ul class="ticks">
+        <li><b>Seria treningów z rzędu</b>, której szkoda przerwać.</li>
+        <li><b>91 neonowych odznak</b>, które zapalają się, gdy na nie zapracujesz: za regularność, przerzucone tony, rekordy i pełne tygodnie.</li>
+        <li><b>Iskry, fanfary i brawa</b> po każdej serii, ćwiczeniu i treningu. Głupie? Trochę. Działa? Bardzo.</li>
+        <li><b>Ścieżka na kolejne tygodnie</b>, na której widzisz, gdzie jesteś i co przed Tobą.</li>
+      </ul>
+    </div>
+    <div class="phone" style="justify-self:end"><img src="sciezka.jpg" alt="Ekran ścieżki: kolejne treningi tygodnia ułożone w drogę do przejścia" width="780" height="1600" loading="lazy"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Uczciwie</p>
+      <h2 style="margin-top:12px">Kiedy trener ma sens, a kiedy przepłacasz</h2>
+    </div>
+    <div class="compare">
+      <div class="card hot">
+        <h3>Wystarczy Ci Rutyna, jeśli…</h3>
+        <ul>
+          <li>zaczynasz albo wracasz po przerwie i chcesz po prostu zbudować formę,</li>
+          <li>jesteś zdrowy i nie masz kontuzji,</li>
+          <li>Twoim problemem jest regularność, a nie brak wiedzy,</li>
+          <li>wolisz wydać 49 zł miesięcznie niż kilkaset.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Idź do trenera lub fizjoterapeuty, jeśli…</h3>
+        <ul>
+          <li>masz kontuzję, ból albo chorobę przewlekłą,</li>
+          <li>nigdy nie robiłeś ćwiczeń ze sztangą i chcesz, żeby ktoś raz ustawił Ci technikę,</li>
+          <li>startujesz w zawodach i potrzebujesz planu pod konkretny cel.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt pricing" id="cena">
+  <div class="wrap">
+    <div class="pricebox">
+      <p class="eyebrow">Pierwszy miesiąc</p>
+      <p class="big">9 <small>zł</small></p>
+      <p class="then">Potem <b>49 zł miesięcznie</b>. Bez umowy na rok, rezygnujesz, kiedy chcesz.</p>
+      <a class="btn" href="#cena" id="buy" data-cta>Zacznij za 9 zł</a>
+      <form class="lead" id="lead-form" novalidate>
+        <label for="email">Zapisy ruszają niedługo. Zostaw e-mail, a dostaniesz link do startu za 9 zł.</label>
+        <div class="row">
+          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="twoj@email.pl" required>
+          <button type="submit">Zapisz mnie</button>
+        </div>
+        <p class="msg" id="lead-msg" role="status" aria-live="polite"></p>
+        <p class="legal">Twój e-mail posłuży tylko do wysłania informacji o starcie Rutyny. Możesz się wypisać w każdej chwili<span id="contact"></span>.</p>
+      </form>
+      <p class="fine">Płatność kartą. Kwota 49 zł pobiera się automatycznie co miesiąc, dopóki nie zrezygnujesz.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap" style="max-width:820px">
+    <h2 style="margin-bottom:18px">Pytania</h2>
+    <details><summary>Naprawdę ten sam plan przez rok?</summary><p>Ćwiczenia zostają, zmienia się ciężar i liczba powtórzeń. Na tym polega progresja: ten sam ruch, tylko coraz ciężej. Dopóki z miesiąca na miesiąc dokładasz, plan działa i nie ma powodu go ruszać.</p></details>
+    <details><summary>Nigdy nie byłem na siłowni. Dam radę?</summary><p>Tak. Każde ćwiczenie ma zdjęcie, cel na serię i podpowiedź, od czego zacząć. Jeśli nie jesteś pewien techniki przy trudniejszych ruchach, jedna konsultacja z trenerem na początku to dobry pomysł. Potem aplikacja pilnuje reszty.</p></details>
+    <details><summary>Ile czasu to zajmuje?</summary><p>Trening siłowy trwa około godziny, trzy razy w tygodniu, plus dwa krótsze dni na interwały i cardio. Na wyjazdach masz plan minimum bez sprzętu.</p></details>
+    <details><summary>Czy to gwarantuje efekty?</summary><p>Nie. Efekty zależą od tego, czy przychodzisz na treningi, jak jesz i śpisz. Aplikacja ma sprawić, żebyś przychodził. Resztę robisz Ty.</p></details>
+    <details><summary>Jak zrezygnować?</summary><p>W każdej chwili, bez podawania powodu. Po rezygnacji dostęp działa do końca opłaconego miesiąca i nic więcej nie pobieramy.</p></details>
+    <details><summary>Na czym to działa?</summary><p>Na telefonie, w przeglądarce. Możesz dodać aplikację do ekranu głównego i używać jej jak zwykłej apki, także przy słabym zasięgu w szatni.</p></details>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>Rutyna nie zastępuje porady lekarza, fizjoterapeuty ani trenera. Jeśli masz problemy zdrowotne, skonsultuj się ze specjalistą przed rozpoczęciem treningów.</p>
+  <p id="foot-contact"></p>
+</footer>
+
+<script>
+(function () {
+  // Nagłówek dopasowany do reklamy, z której ktoś przyszedł: /start/?k=trener itd.
+  var V = {
+    trener: ['Tego trener personalny Ci nie powie', 'Przez pierwszy rok wystarczy Ci <span class="grad">jeden plan.</span>', 'Te same ćwiczenia, coraz większy ciężar i regularność. Na tym buduje się formę. Trener za kilkaset złotych miesięcznie nie jest do tego potrzebny, a rutyny i tak za Ciebie nie utrzyma. Zrobi to aplikacja za 9 zł.'],
+    sekret: ['Trenerzy woleliby, żebyś tego nie wiedział', 'Plan na pierwszy rok mieści się <span class="grad">na jednej kartce.</span>', 'Kilkanaście ćwiczeń, powtarzanych co tydzień i robionych coraz ciężej. Trudne jest tylko jedno: nie odpuścić. Dlatego zamiast kolejnego planu dostajesz aplikację, która trzyma Cię przy rutynie.'],
+    bez: ['Chcesz być wielkim dzikiem?', 'Nie potrzebujesz trenera. <span class="grad">Potrzebujesz rutyny.</span>', 'W pierwszym roku formę robią te same ćwiczenia, dokładany ciężar i jedzenie. Aplikacja mówi Ci, co robić na każdym treningu, pamięta Twoje ciężary i nagradza za to, że przychodzisz.'],
+    nuda: ['Pierwszy rok na siłowni', 'Najnudniejszy plan treningowy świata. <span class="grad">Najlepszy, jaki zrobisz.</span>', 'Żadnych nowości co tydzień. Te same ćwiczenia, trochę ciężej niż ostatnio. Nudę bierze na siebie aplikacja: serie, odznaki, iskry i brawa, żeby chciało Ci się wracać.'],
+    gra: ['Siłownia jak gra', 'Chodzę na siłownię, <span class="grad">bo nie chcę stracić serii.</span>', 'Zbudowałem aplikację, która zamienia trening w grę: seria dni z rzędu, 91 odznak, fanfary po każdym ćwiczeniu. Plan jest prosty i ten sam przez cały rok. Wciąga cała reszta.']
+  };
+  var k = (new URLSearchParams(location.search).get('k') || '').toLowerCase();
+  if (V[k]) {
+    document.getElementById('eyebrow').textContent = V[k][0];
+    document.getElementById('headline').innerHTML = V[k][1];
+    document.getElementById('lead').textContent = V[k][2];
+  }
+
+  var form = document.getElementById('lead-form'), msg = document.getElementById('lead-msg'), checkout = null;
+  function openForm(e) {
+    if (checkout) return; // jest link do płatności – zwykłe przejście
+    e.preventDefault();
+    form.classList.add('open');
+    document.getElementById('cena').scrollIntoView({ block: 'center' });
+    setTimeout(function () { document.getElementById('email').focus({ preventScroll: true }); }, 350);
+  }
+  document.querySelectorAll('[data-cta]').forEach(function (a) { a.addEventListener('click', openForm); });
+  fetch('../api/offer').then(function (r) { return r.json(); }).then(function (o) {
+    if (o.checkout) { checkout = o.checkout; document.querySelectorAll('[data-cta]').forEach(function (a) { a.href = checkout; }); }
+    if (o.contact) {
+      document.getElementById('contact').textContent = ', pisząc na ' + o.contact;
+      document.getElementById('foot-contact').textContent = 'Kontakt: ' + o.contact;
+    }
+  }).catch(function () {});
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = document.getElementById('email').value.trim();
+    msg.className = 'msg';
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { msg.className = 'msg err'; msg.textContent = 'Wpisz poprawny adres e-mail, np. jan@poczta.pl.'; return; }
+    msg.textContent = 'Zapisuję…';
+    fetch('../api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, k: k }) })
+      .then(function (r) { if (!r.ok) throw r.status; msg.className = 'msg ok'; msg.textContent = 'Jesteś na liście. Odezwę się, gdy ruszą zapisy.'; form.querySelector('.row').style.display = 'none'; })
+      .catch(function (s) { msg.className = 'msg err'; msg.textContent = s === 429 ? 'Za dużo prób z tego urządzenia. Spróbuj za godzinę.' : 'Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.'; });
+  });
+})();
+</script>
+</body>
+</html>
