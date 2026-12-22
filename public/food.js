@@ -272,8 +272,10 @@ function foodRecipe(r) {
     <div class="card"><h2 style="font-size:18px;color:var(--text)">Przygotowanie</h2><ol class="steps">${r.steps.map((x) => `<li>${x}</li>`).join('')}</ol></div>
     <p class="muted small" style="margin:0 4px 14px">Wartości odżywcze są orientacyjne i zależą od konkretnych produktów. Kasze, ryż i makaron ważone na sucho, mięso i ryby na surowo.</p>`;
 }
+// Start kalkulatora z odpowiedzi z ankiety (płeć i cel).
+const foodDefaults = () => { const p = state.profile || {}; return { sex: p.sex || 'm', act: 1, goal: p.goal === 'cut' ? 'cut' : p.goal === 'build' ? 'bulk' : 'keep' }; };
 function foodCalc() {
-  const f = state.food || { sex: 'm', act: 1, goal: 'keep' };
+  const f = state.food || foodDefaults();
   const t = foodTargets(f);
   const num = (id, label, v, unit, min, max) => `<label class="field"><span>${label}</span><span class="field-in"><input class="set-input" id="fc-${id}" type="number" inputmode="decimal" min="${min}" max="${max}" value="${v || ''}" placeholder="–"><em>${unit}</em></span></label>`;
   const result = t ? `<div class="card tint" data-color="green"><p class="eyebrow" style="color:var(--acc)">Twój cel dzienny</p>
@@ -300,7 +302,7 @@ function viewFood() {
     ${tab === 'recipes' ? foodRecipes() : tab === 'calc' ? foodCalc() : foodLearn()}`;
 }
 function readCalc() {
-  const f = { ...(state.food || { sex: 'm', act: 1, goal: 'keep' }) };
+  const f = { ...(state.food || foodDefaults()) };
   for (const k of ['age', 'h', 'w']) { const el = document.getElementById('fc-' + k); if (el) f[k] = parseFloat(String(el.value).replace(',', '.')) || 0; }
   return f;
 }

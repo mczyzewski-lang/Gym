@@ -122,3 +122,106 @@ Każda grupa hooków ma swój wariant strony, żeby nagłówek zgadzał się z r
 - **Nie obiecuj efektów** w rodzaju „+10 kg mięśni w rok". Strona mówi wprost, że gwarancji nie ma, i reklama powinna się z tym zgadzać.
 - **„Co jeść"**: aplikacja ma już kalkulator zapotrzebowania i 40 przepisów przeliczanych pod kalorie i białko użytkownika, więc możesz to obiecywać wprost („przepisy policzone na Twoje zapotrzebowanie").
 - Hooki 22, 24, 27–29 oraz Body 2 są w pierwszej osobie i opowiadają historię, którą założyłem. Zostaw tylko to, co jest o Tobie prawdziwe, resztę przepisz.
+
+
+---
+
+# Część 2: chudnięcie
+
+Linki: każda grupa ma własny nagłówek na stronie. Na wejściu strona pyta o płeć i cel, a aplikacja ustawia według tego trening i jedzenie.
+
+| Grupa | Link |
+|---|---|
+| G, K | `/start/?k=chudnij` |
+| H | `/start/?k=cardio` |
+| I | `/start/?k=dieta` |
+| J | `/start/?k=jojo` |
+| L | `/start/?k=ona` |
+
+## G. Mit: „żeby schudnąć, trzeba mniej jeść i więcej biegać"
+
+31. Chudniesz w kuchni. Na siłowni tylko pilnujesz, żeby nie schudły Ci mięśnie.
+32. Jesz 1200 kcal i waga stoi? To nie brak silnej woli, tylko za mały talerz.
+33. Głodówka działa. Przez trzy tygodnie. Potem zjada Cię lodówka.
+34. Nie musisz jeść mniej niż koleżanka z pracy. Musisz jeść tyle, ile wychodzi z Twoich liczb.
+35. Deficyt 15% wystarczy. Wszystko powyżej to już kara, nie dieta.
+36. Odchudzanie nie zaczyna się od sałaty. Zaczyna się od kalkulatora.
+
+## H. Cardio: „przestań się katować"
+
+37. Godzina na bieżni dziennie to nie jest plan na chudnięcie. To plan na znienawidzenie siłowni.
+38. Biegasz pięć razy w tygodniu i nic? Zamień trzy biegi na ciężary.
+39. Od samego cardio robisz się mniejszą wersją tej samej sylwetki.
+40. Dwa krótkie cardio w tygodniu. Resztę roboty robią sztanga i talerz.
+41. Bieżnia spala kalorie, kiedy na niej stoisz. Mięśnie spalają je też wtedy, kiedy śpisz.
+42. Nie musisz wychodzić z siłowni mokry. Musisz wychodzić z niej trzy razy w tygodniu.
+
+## I. Dieta: „kolejna od poniedziałku"
+
+43. Ile diet zaczynałeś w poniedziałek? Ta nie ma poniedziałku. Ma cztery posiłki i liczby.
+44. Keto, pudełka, post przerywany. Każda dieta działa z tego samego powodu: jesz mniej, niż spalasz.
+45. Nie potrzebujesz nowej diety. Potrzebujesz wiedzieć, ile białka jest w Twoim obiedzie.
+46. Spaghetti bolognese na redukcji? Tak. Tylko z policzoną porcją.
+47. 40 przepisów, zero jarmużu z nasionami chia. Jajecznica, kurczak z ryżem, makaron.
+48. Wpisujesz wagę, wzrost i cel. Dostajesz gramatury na śniadanie, lunch, obiad i kolację.
+
+## J. Efekt jo-jo i „waga wraca"
+
+49. Efekt jo-jo nie jest pechem. Jest rachunkiem za głodówkę.
+50. Schudłeś 8 kilo i wróciło 10? Bo razem z tłuszczem poszły mięśnie.
+51. Waga, która spada wolno, wraca rzadziej.
+52. Trzy rzeczy chronią przed jo-jo: białko, ciężary i brak pośpiechu.
+53. Najlepsza dieta to ta, na której wytrzymasz rok. Nie ta, na której wytrzymasz do wesela.
+
+## K. Ciekawość i liczby (najmniej konfliktowe)
+
+54. Ile kalorii naprawdę spalasz dziennie? Policz to w minutę.
+55. 2 gramy na kilogram. Jedna liczba, która zmienia odchudzanie.
+56. Sprawdziłem, ile białka jem. Wyszła połowa tego, co trzeba.
+57. Trzy treningi, cztery posiłki, jedna aplikacja. Tak wygląda mój tydzień.
+58. Co się stanie, jeśli przez 12 tygodni nie opuścisz żadnego treningu?
+59. Schudnąć i zbudować mięśnie naraz? W pierwszym roku treningu to się da zrobić.
+
+## L. Dla kobiet
+
+60. Od ciężarów nie zrobisz się wielka. Zrobisz się silna.
+61. Pośladków nie robi się na orbitreku.
+62. „Ujędrnianie" nie istnieje. Są mięśnie pod spodem i tłuszcz na wierzchu.
+63. Hantle po 2 kilo w kolorze różowym niczego nie zmienią. Hip thrust z obciążeniem tak.
+64. Plan dla kobiet: dwa dni na pośladki i uda, jeden na górę. I koniec szukania nowych ćwiczeń na Instagramie.
+65. Jesz jak ptaszek, ćwiczysz jak maratonka i sylwetka stoi w miejscu? Odwróć proporcje.
+
+## Body 4: chudnięcie (do grup G, H, I, J)
+
+**[hook]**
+
+Większość ludzi odchudza się tak samo: mało jedzenia, dużo biegania, i tak do pierwszego kryzysu. Potem waga wraca.
+
+Działa coś znacznie nudniejszego. Niewielki deficyt kalorii, około 15%. Dużo białka, żeby organizm nie zjadał mięśni. Trzy treningi siłowe w tygodniu i dwa krótkie cardio.
+
+Zrobiłem aplikację, która to wszystko liczy i prowadzi. Na początku odpowiadasz na dwa pytania: kim jesteś i jaki masz cel. Dostajesz plan treningów na cały tydzień, kalkulator kalorii i 40 prostych przepisów z gramaturami policzonymi pod Ciebie. A żeby się chciało wracać, jest seria dni, odznaki i fanfary po każdym treningu.
+
+9 zł za pierwszy miesiąc, potem 49 zł. Rezygnujesz, kiedy chcesz.
+
+**CTA:** Policz swój plan · Sprawdź, ile masz jeść · Zacznij za 9 zł
+
+## Body 5: krótkie, dla kobiet (do grupy L)
+
+**[hook]**
+
+Sylwetkę robią ciężary i talerz, nie kolejna godzina cardio.
+
+W aplikacji masz plan z naciskiem na pośladki i uda, zdjęcie do każdego ćwiczenia i podpowiedź, ile dołożyć. Jedzenie liczy się samo: podajesz wagę, wzrost i cel, a przepisy pokazują Twoje gramatury.
+
+9 zł za pierwszy miesiąc, potem 49 zł.
+
+**CTA:** Zobacz swój plan
+
+## Na co uważać przy chudnięciu
+
+- **Meta i TikTok nie przepuszczają** zdjęć „przed i po", obietnic konkretnego wyniku („minus 10 kg w miesiąc") ani tekstów, które wytykają komuś wygląd („masz za duży brzuch?"). Hooki wyżej mówią o metodzie, nie o ciele odbiorcy, i tak je zostaw.
+- **Hooki 32, 38, 50, 65** zwracają się wprost do odbiorcy o jego sytuacji. Jeśli reklama zostanie odrzucona, przepisz je na pierwszą osobę („Jadłem 1200 kcal i waga stała").
+- **Hooki 56 i 57** są w pierwszej osobie. Używaj ich tylko, jeśli to prawda o Tobie.
+- **Hook 59** (tłuszcz w dół i mięśnie w górę naraz) dotyczy głównie początkujących. Nie rozciągaj go na wszystkich.
+- **Bez obietnic wyniku.** Ile kto schudnie, zależy od tego, czy trzyma deficyt. Aplikacja liczy i przypomina, nie gwarantuje.
+- **Reklamy o odchudzaniu** na Mecie trzeba kierować do osób 18+.

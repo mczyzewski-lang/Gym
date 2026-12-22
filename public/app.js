@@ -2,7 +2,7 @@
 
 /* ---------- Plan treningowy ---------- */
 const E = (id, name, sets, min, max, opt) => Object.assign({ id, name, sets, min, max }, opt);
-const DAYS = [
+const DAYS_M = [
   { id: 'goraA', dow: 1, name: 'Góra A', type: 'strength', color: 'green', blocks: [
     { rest: 90, restLabel: '90 s', ex: [E('pullup-over', 'Podciąganie nachwytem', 3, 4, 8, { bw: true })] },
     { rest: 90, restLabel: '90 s', ex: [E('incline-db', 'Hantle na ławce skośnej', 4, 8, 12)] },
@@ -33,7 +33,7 @@ const DOW = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'];
 const DOW_FULL = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota', 'Niedziela'];
 const GOAL_EX = 'pullup-over';
 // Ćwiczenia kluczowe dla rozwoju partii: tych nie pomijamy, nawet gdy brakuje czasu.
-const KEY_EX = new Set(['pullup-over', 'incline-db', 'seated-row', 'ohp-machine', 'pullup-neutral', 'bench', 'chest-row', 'leg-press', 'hip-thrust', 'leg-curl']);
+const KEY_EX = new Set(['pullup-over', 'incline-db', 'seated-row', 'ohp-machine', 'pullup-neutral', 'bench', 'chest-row', 'leg-press', 'hip-thrust', 'leg-curl', 'lat-pulldown', 'goblet', 'rdl', 'split-squat']);
 const KEY_FLAME = `<svg class="keyflame" viewBox="100 20 330 400" role="img" aria-label="Kluczowe ćwiczenie">${LOGO_COLORS.map((c, i) => `<path fill="${c}" transform="translate(${256 + LOGO_DX[i]} 404) scale(${LOGO_SCALES[i]}) translate(-256 -404)" d="${LOGO_FLAME}"/>`).join('')}</svg>`;
 const keyMark = (e) => (KEY_EX.has(e.id) ? KEY_FLAME : '');
 const GOAL_REPS = 12;
@@ -49,10 +49,40 @@ const VAC = { id: 'wakacje', name: 'Minimum bez siłowni', type: 'strength', col
   ] },
 ] };
 const VAC_PER_WEEK = 2;
-const dayById = (id) => [...DAYS, VAC].find((d) => d.id === id);
+// Plan dla kobiet: dwa dni dołu (pośladki i uda) i jeden dzień góry. Dni biegowe są wspólne.
+const DAYS_K = [
+  { id: 'dolA', dow: 1, name: 'Dół A: pośladki', type: 'strength', color: 'green', blocks: [
+    { rest: 90, restLabel: '90 s', ex: [E('hip-thrust', 'Hip thrust na maszynie', 4, 8, 12, { note: 'zdjęcie pokazuje wersję ze sztangą' })] },
+    { rest: 90, restLabel: '90 s', ex: [E('goblet', 'Przysiad z hantlą przy klatce', 3, 8, 12, { note: 'Trzymaj hantlę pionowo przy mostku. Schodź tak nisko, jak pozwalają proste plecy.' })] },
+    { rest: 90, restLabel: '90 s', ex: [E('rdl', 'Martwy ciąg na prostych nogach', 3, 8, 12, { note: 'Kolana lekko ugięte, biodra cofaj do tyłu, plecy proste. Możesz użyć hantli zamiast sztangi.' })] },
+    { rest: 90, restLabel: '90 s', ex: [E('abductor', 'Odwodzenie nóg na maszynie', 3, 12, 20), E('dead-bug', 'Dead bug na plecach', 3, 10, 10, { bw: true, per: ' / str.' })] },
+    { rest: 75, restLabel: '75 s', ex: [E('cable-crunch', 'Spięcia brzucha na wyciągu', 3, 10, 15)] },
+  ] },
+  DAYS_M[1],
+  { id: 'goraK', dow: 3, name: 'Góra', type: 'strength', color: 'orange', blocks: [
+    { rest: 90, restLabel: '90 s', ex: [E('lat-pulldown', 'Ściąganie drążka do klatki', 3, 8, 12)] },
+    { rest: 90, restLabel: '90 s', ex: [E('incline-db', 'Hantle na ławce skośnej', 3, 8, 12)] },
+    { rest: 90, restLabel: '90 s', ex: [E('seated-row', 'Wiosłowanie siedząc na wyciągu', 3, 8, 12)] },
+    { rest: 90, restLabel: '90 s', ex: [E('ohp-machine', 'Wyciskanie nad głowę na maszynie', 3, 8, 12)] },
+    { rest: 90, restLabel: '90 s', ex: [E('lateral-db', 'Unoszenie hantli bokiem', 3, 12, 20), E('triceps-rope', 'Triceps na wyciągu z liną', 3, 10, 15)] },
+    { rest: 75, restLabel: '75 s', ex: [E('reverse-fly', 'Odwrotne rozpiętki na maszynie', 2, 12, 20)] },
+  ] },
+  DAYS_M[3],
+  { id: 'dolB', dow: 5, name: 'Dół B: uda', type: 'strength', color: 'blue', blocks: [
+    { rest: 90, restLabel: '90 s', ex: [E('leg-press', 'Wypychanie na suwnicy', 4, 8, 12)] },
+    { rest: 90, restLabel: '90 s', ex: [E('split-squat', 'Przysiad bułgarski z hantlami', 3, 8, 12, { per: ' / nogę', note: 'Tylna stopa na ławce. Ciężar na przedniej pięcie, tułów lekko pochylony.' })] },
+    { rest: 90, restLabel: '90 s', ex: [E('leg-curl', 'Uginanie nóg siedząc', 3, 10, 15), E('calf-raise', 'Wspięcia na palce stojąc', 3, 12, 20)] },
+    { rest: 90, restLabel: '90 s', ex: [E('back-ext', 'Prostowanie tułowia na ławce', 3, 10, 15, { bw: true, note: 'Zaokrąglij lekko górę pleców i ściskaj pośladki na górze. Nie przeprostowuj lędźwi.' })] },
+    { rest: 75, restLabel: '75 s', ex: [E('leg-ext', 'Prostowanie nóg na maszynie', 3, 10, 15)] },
+  ] },
+];
+const LEG_DAYS = new Set(['nogi', 'dolA', 'dolB']);
+let DAYS = DAYS_M;
+const ALL_DAYS = [...new Set([...DAYS_M, ...DAYS_K, VAC])];
+const dayById = (id) => ALL_DAYS.find((d) => d.id === id);
 const allEx = (day) => day.blocks.flatMap((b) => b.ex);
 const EX_BY_ID = {};
-[...DAYS, VAC].filter((d) => d.blocks).forEach((d) => allEx(d).forEach((e) => { EX_BY_ID[e.id] = Object.assign({ day: d }, e); }));
+ALL_DAYS.filter((d) => d.blocks).forEach((d) => allEx(d).forEach((e) => { EX_BY_ID[e.id] = Object.assign({ day: d }, e); }));
 const target = (e) => `${e.sets} × ${e.min === e.max ? e.min : e.min + '–' + e.max}${e.per || ''}`;
 const repRange = (e) => (e.min === e.max ? e.min : e.min + '–' + e.max) + (e.per || '') + (e.unit ? '' : ' powt.');
 
@@ -79,6 +109,41 @@ let state = loadState();
 const ui = { view: 'plan', tab: 'plan', sel: null, exId: null, tip: null, rounds: 6, histAll: false, sheet: false, sheetAnim: false };
 let draft = null; // { key, w, r } — wartości wpisywane dla bieżącej serii
 
+/* ---------- Profil: płeć i cel ustawiają plan ---------- */
+const SEXES = [['k', 'Kobieta'], ['m', 'Mężczyzna']];
+const PGOALS = [['cut', 'Schudnąć', 'Mniej tłuszczu, mięśnie zostają'], ['build', 'Zbudować sylwetkę', 'Więcej mięśni i siły'], ['both', 'Jedno i drugie', 'Mniej tłuszczu i więcej mięśni naraz']];
+const CARDIO_MIN = { cut: 50, build: 30, both: 40 };
+const validProfile = (p) => !!p && SEXES.some((x) => x[0] === p.sex) && PGOALS.some((x) => x[0] === p.goal);
+const goalOf = () => (state.profile && state.profile.goal) || 'both';
+function applyProfile() {
+  // Przy koncie czekamy na pierwsze pobranie danych: zapis przed nim oznaczyłby pusty stan jako nowszy niż ten z serwera.
+  if (!validProfile(state.profile) && account && !sync.pulled) state.profile = null;
+  else if (!validProfile(state.profile)) {
+    let quiz = null;
+    try { quiz = JSON.parse(store.get('gym.quiz')); } catch {}
+    if (validProfile(quiz)) { state.profile = { sex: quiz.sex, goal: quiz.goal }; save(); } // odpowiedzi ze strony startowej
+    else if (state.sessions.length) { state.profile = { sex: 'm', goal: 'both' }; save(); } // konto sprzed ankiety zostaje przy dotychczasowym planie
+    else state.profile = null;
+  }
+  DAYS = state.profile && state.profile.sex === 'k' ? DAYS_K : DAYS_M;
+  DAYS_M[3].meta = CARDIO_MIN[goalOf()] + ' min';
+}
+function planSummary(p) {
+  const who = p.sex === 'k' ? 'Dwa dni na pośladki i uda, jeden na górę ciała' : 'Dwa dni na górę ciała, jeden na nogi i brzuch';
+  const run = `interwały i ${CARDIO_MIN[p.goal]} min spokojnego cardio`;
+  const eat = p.goal === 'cut' ? 'Jedzenie liczę z deficytem 15% i wyższym białkiem.' : p.goal === 'build' ? 'Jedzenie liczę z nadwyżką 10%.' : 'Jedzenie liczę na poziomie utrzymania, z wysokim białkiem.';
+  return `${who}, do tego ${run}. ${eat}`;
+}
+function viewOnboard() {
+  const o = ui.ob || (ui.ob = { sex: null, goal: null });
+  return `<div class="onboard stack"><div><p class="eyebrow">Zanim zaczniemy</p><h1>Ustawmy plan pod Ciebie</h1><p class="muted" style="margin-top:6px">Dwa pytania. Odpowiedzi zmienisz potem w ustawieniach.</p></div>
+    <p class="eyebrow">Kim jesteś?</p>
+    <div class="seg">${SEXES.map(([k, n]) => `<button data-action="ob-set" data-k="sex" data-v="${k}" class="${o.sex === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <p class="eyebrow">Jaki masz cel?</p>
+    <div class="stack" style="gap:8px">${PGOALS.map(([k, n, d]) => `<button class="opt ${o.goal === k ? 'on' : ''}" data-action="ob-set" data-k="goal" data-v="${k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+    ${o.sex && o.goal ? `<div class="card tint" data-color="green"><p class="eyebrow" style="color:var(--acc)">Twój plan</p><p style="margin-top:6px">${planSummary(o)}</p></div>` : ''}
+    <button class="btn" data-action="ob-save" ${o.sex && o.goal ? '' : 'disabled'}>Pokaż mój plan</button></div>`;
+}
 function loadState() {
   try {
     const s = JSON.parse(store.get(KEY));
@@ -216,7 +281,7 @@ function game() {
   const extra = {
     sets: allSets.length, reps: allSets.reduce((n, x) => n + x.r, 0), prs,
     maxT: Math.floor(Math.max(0, ...ss.map((s) => Object.values(s.sets || {}).flat().reduce((m, x) => m + x.w * x.r, 0))) / 1000),
-    legs: ss.filter((s) => s.dayId === 'nogi').length,
+    legs: ss.filter((s) => LEG_DAYS.has(s.dayId)).length,
     keyFull: ss.filter((s) => s.sets && s.dayId !== VAC.id && allEx(dayById(s.dayId)).filter((e) => KEY_EX.has(e.id)).every((e) => (s.sets[e.id] || []).length >= e.sets)).length,
     weeks: ss.length ? weekNo : 0,
     xmas: +ss.some((s) => ['12-24', '12-25', '12-26'].includes(md(s))), newyear: +ss.some((s) => md(s) >= '01-01' && md(s) <= '01-07'),
@@ -567,13 +632,16 @@ function go(view) {
   window.scrollTo(0, 0);
 }
 function render() {
-  const full = ui.view === 'workout' || ui.view === 'interval' || ui.view === 'summary';
+  applyProfile();
+  // Nowe konto bez odpowiedzi: najpierw dwa pytania (po pierwszym pobraniu danych z serwera, żeby nie pytać drugi raz na nowym urządzeniu).
+  const onboard = !state.profile && (!account || sync.pulled);
+  const full = onboard || ui.view === 'workout' || ui.view === 'interval' || ui.view === 'summary';
   document.body.classList.toggle('fullscreen', full);
   if (ui.view !== 'workout') ui.sheet = false;
   keepAwake(ui.view === 'workout' || ui.view === 'interval');
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === ui.tab));
   const views = { plan: viewPlan, workout: viewWorkout, interval: viewInterval, progress: viewProgress, exercise: viewExercise, settings: viewSettings, summary: viewSummary, path: viewPath, break: viewPath, food: viewFood };
-  $('#view').innerHTML = views[ui.view]();
+  $('#view').innerHTML = onboard ? viewOnboard() : views[ui.view]();
   document.body.classList.toggle('sheet-open', (ui.view === 'workout' && ui.sheet) || ui.view === 'exercise');
   ui.sheetAnim = false;
   tick();
@@ -674,10 +742,10 @@ function planCardio(day, dates) {
       <button class="btn ghost" data-action="log-intervals">Zrobione bez stopera</button></div>`;
   }
   return `<div class="card tint stack" data-color="${day.color}">${head}
-    <p>50 min spokojnie na rowerze, w marszu lub w lekkim biegu.</p>
+    <p>${CARDIO_MIN[goalOf()]} min spokojnie na rowerze, w marszu lub w lekkim biegu.</p>${goalOf() === 'cut' ? '\n    <p class="muted">Przy redukcji dołóż codzienny ruch: celuj w 8–10 tys. kroków dziennie.</p>' : ''}
     <p class="muted">Utrzymuj tempo, w którym możesz mówić pełnymi zdaniami.</p>
     <div class="field"><label class="eyebrow" for="cardio-min">Czas (min)</label>
-    <input id="cardio-min" class="set-input" inputmode="numeric" value="50"></div>
+    <input id="cardio-min" class="set-input" inputmode="numeric" value="${CARDIO_MIN[goalOf()]}"></div>
     <button class="btn" data-action="log-cardio">Zapisz cardio</button></div>`;
 }
 
@@ -1035,6 +1103,10 @@ function viewSettings() {
         <button class="btn ghost" data-action="acc-pass" style="margin-top:8px">Zmień hasło</button></details>
       <button class="btn ghost" data-action="acc-logout">Wyloguj</button></div>`;
   return `<div class="top"><button class="icon-btn" data-action="tab" data-tab="${ui.tab}" aria-label="Wróć">‹</button><h1>Ustawienia</h1></div>
+    <div class="card stack"><h2 style="font-size:18px;color:var(--text)">Twój plan</h2>
+      <div class="seg">${SEXES.map(([k, n]) => `<button data-action="prof-set" data-k="sex" data-v="${k}" class="${state.profile && state.profile.sex === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="stack" style="gap:8px">${PGOALS.map(([k, n, d]) => `<button class="opt ${goalOf() === k && state.profile ? 'on' : ''}" data-action="prof-set" data-k="goal" data-v="${k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+      ${state.profile ? `<p class="muted small">${planSummary(state.profile)}</p>` : ''}</div>
     <div class="card stack"><h2 style="font-size:18px;color:var(--text)">Start treningów</h2>
       <p class="muted small">Od tej daty liczą się tygodnie na ścieżce i ciąg. Dni sprzed startu nie zerują ciągu.</p>
       <input class="set-input" type="date" id="start-date" value="${state.startDate || ''}" aria-label="Data startu treningów">
@@ -1430,7 +1502,7 @@ const actions = {
     save(); render();
   },
   'log-intervals'() { logCardio('interwaly', { rounds: ui.rounds }); render(); },
-  'log-cardio'() { logCardio('cardio', { min: Math.round(parseNum($('#cardio-min').value)) || 50 }); render(); },
+  'log-cardio'() { logCardio('cardio', { min: Math.round(parseNum($('#cardio-min').value)) || CARDIO_MIN[goalOf()] }); render(); },
   'open-ex'(el) { ui.exId = el.dataset.ex; ui.sheetAnim = true; ui.view = 'exercise'; ui.tip = null; render(); },
   tip(el) { ui.tip = +el.dataset.i; render(); },
   'hist-all'() { ui.histAll = true; render(); },
@@ -1483,7 +1555,14 @@ const actions = {
   },
 };
 
-Object.assign(actions, FOOD_ACTIONS);
+Object.assign(actions, FOOD_ACTIONS, {
+  'ob-set'(el) { (ui.ob || (ui.ob = {}))[el.dataset.k] = el.dataset.v; render(); },
+  'ob-save'() { if (!validProfile(ui.ob)) return; state.profile = { sex: ui.ob.sex, goal: ui.ob.goal }; save(); ui.sel = null; render(); window.scrollTo(0, 0); toast('Plan ustawiony'); },
+  'prof-set'(el) {
+    if (state.active) return toast('Najpierw dokończ trening');
+    state.profile = { ...(state.profile || { sex: 'm', goal: 'both' }), [el.dataset.k]: el.dataset.v }; save(); render(); toast('Plan zaktualizowany');
+  },
+});
 document.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-action]');
   if (!el) return;
@@ -1525,7 +1604,7 @@ async function syncNow(pull) {
         store.set(KEY, JSON.stringify(state));
         sync.dirty = false;
         render();
-      } else if (!remote || remote.updatedAt < state.updatedAt) sync.dirty = true;
+      } else { if (!remote || remote.updatedAt < state.updatedAt) sync.dirty = true; if (!state.profile) render(); }
     }
     if (sync.dirty) {
       const res = await fetch('api/data', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) });

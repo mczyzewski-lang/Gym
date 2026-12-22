@@ -527,3 +527,11 @@ body.locked #view, body.locked #tabs { display: none; }
 .mealplan th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 6px 0; }
 .mealplan td { padding: 8px 0; border-top: 1px solid var(--line); font-weight: 700; }
 .mealplan th:not(:first-child), .mealplan td:not(:first-child) { text-align: right; }
+
+/* ---------- Ankieta startowa ---------- */
+.onboard { padding-top: 5vh; }
+.onboard h1 { font-size: 30px; line-height: 1.15; margin-top: 6px; }
+.opt b { display: block; font-size: 16px; }
+.opt small { display: block; color: var(--muted); font-weight: 700; font-size: 13px; margin-top: 2px; }
+.opt.on small { color: inherit; opacity: .8; }
+.btn:disabled { opacity: .45; box-shadow: none; }

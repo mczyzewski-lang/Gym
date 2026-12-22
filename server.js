@@ -314,7 +314,8 @@ function lead(req, res) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
       const size = fs.existsSync(LEADS_FILE) ? fs.statSync(LEADS_FILE).size : 0;
       if (size > MAX_LEADS_BYTES) return json(res, 507, { error: 'full' });
-      fs.appendFileSync(LEADS_FILE, JSON.stringify({ email, k: angle, at: new Date().toISOString() }) + '\n');
+      const sex = /^[km]$/.test(body.sex) ? body.sex : '', goal = /^(cut|build|both)$/.test(body.goal) ? body.goal : '';
+      fs.appendFileSync(LEADS_FILE, JSON.stringify({ email, k: angle, sex, goal, at: new Date().toISOString() }) + '\n');
     } catch (e) { console.error(e); return json(res, 500, { error: 'write failed' }); }
     json(res, 200, { ok: true });
   });
