@@ -120,5 +120,5 @@ Każda grupa hooków ma swój wariant strony, żeby nagłówek zgadzał się z r
 - **Grupa D („okłamuje")** jest najbardziej klikalna i najbardziej ryzykowna. Meta i TikTok potrafią odrzucać reklamy, które atakują grupę zawodową albo sugerują oszustwo. Hooki 19–21 celują w mit, a nie w ludzi, i są bezpieczniejsze niż 18.
 - **Kwoty za trenera** (500–600 zł) są orientacyjne. Podmień na stawki ze swojego miasta, żeby nikt nie zarzucił Ci zmyślania.
 - **Nie obiecuj efektów** w rodzaju „+10 kg mięśni w rok". Strona mówi wprost, że gwarancji nie ma, i reklama powinna się z tym zgadzać.
-- **„Co jeść"**: aplikacja nie ma jeszcze części o jedzeniu. W reklamach mówię o jedzeniu jako zasadzie, a nie funkcji. Na stronie jest oznaczone jako „w przygotowaniu".
+- **„Co jeść"**: aplikacja ma już kalkulator zapotrzebowania i 40 przepisów przeliczanych pod kalorie i białko użytkownika, więc możesz to obiecywać wprost („przepisy policzone na Twoje zapotrzebowanie").
 - Hooki 22, 24, 27–29 oraz Body 2 są w pierwszej osobie i opowiadają historię, którą założyłem. Zostaw tylko to, co jest o Tobie prawdziwe, resztę przepisz.

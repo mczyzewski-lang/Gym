@@ -560,7 +560,8 @@ function logCardio(dayId, cardio) {
 /* ---------- Nawigacja i render ---------- */
 function go(view) {
   ui.view = view;
-  if (view === 'plan' || view === 'path' || view === 'progress') ui.tab = view;
+  if (view === 'plan' || view === 'path' || view === 'progress' || view === 'food') ui.tab = view;
+  if (view !== 'food') ui.recipe = null;
   ui.tip = null;
   render();
   window.scrollTo(0, 0);
@@ -571,7 +572,7 @@ function render() {
   if (ui.view !== 'workout') ui.sheet = false;
   keepAwake(ui.view === 'workout' || ui.view === 'interval');
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === ui.tab));
-  const views = { plan: viewPlan, workout: viewWorkout, interval: viewInterval, progress: viewProgress, exercise: viewExercise, settings: viewSettings, summary: viewSummary, path: viewPath, break: viewPath };
+  const views = { plan: viewPlan, workout: viewWorkout, interval: viewInterval, progress: viewProgress, exercise: viewExercise, settings: viewSettings, summary: viewSummary, path: viewPath, break: viewPath, food: viewFood };
   $('#view').innerHTML = views[ui.view]();
   document.body.classList.toggle('sheet-open', (ui.view === 'workout' && ui.sheet) || ui.view === 'exercise');
   ui.sheetAnim = false;
@@ -1267,7 +1268,12 @@ async function refreshAccount() {
 async function boot() {
   const q = new URLSearchParams(location.search);
   if (LOCAL) return render();
-  if (!account) return showAuth(q.has('rejestracja') ? 'register' : 'login');
+  if (!account) {
+    // Serwer bez kont (np. statyczny podgląd) odpowiada czymś innym niż JSON – wtedy aplikacja działa lokalnie.
+    // Brak sieci to co innego: zostaje ekran logowania.
+    try { const r = await fetch('api/config'); if (!(await r.json()).accounts) throw 0; } catch (e) { if (e instanceof TypeError) return showAuth('login'); return render(); }
+    return showAuth(q.has('rejestracja') ? 'register' : 'login');
+  }
   if (account.access) { render(); syncNow(true); refreshAccount(); return; }
   if (q.has('oplacono')) { // powrót z płatności: potwierdzenie ze Stripe może przyjść chwilę później
     showPaywall(true);
@@ -1477,6 +1483,7 @@ const actions = {
   },
 };
 
+Object.assign(actions, FOOD_ACTIONS);
 document.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-action]');
   if (!el) return;
