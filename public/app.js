@@ -192,32 +192,48 @@ function game() {
   }
   if (startKey) weekNo = startKey <= curKey ? Math.round((parseDate(curKey) - parseDate(startKey)) / 6048e5) + 1 : 1;
   const pull = Math.max(0, ...history(GOAL_EX).flatMap((h) => h.sets.filter((x) => !x.w).map((x) => x.r)));
-  return { streak, best, perfect, bestPerfect, weekNo, total: state.sessions.length, pull, done: byWeek[curKey] || new Set(), onBreak: breakOn(today()), vacGot: vacGot[curKey] || 0, vacNeed: vacNeed(cur[0]) };
+  const ss = state.sessions, hour = (s) => new Date(s.start).getHours();
+  const kg = ss.reduce((n, s) => n + Object.values(s.sets || {}).flat().reduce((m, x) => m + x.w * x.r, 0), 0);
+  let ups = 0;
+  for (const id of Object.keys(EX_BY_ID)) { let top = 0; for (const h of history(id)) { const w = Math.max(0, ...h.sets.map((x) => x.w)); if (top && w > top) ups++; top = Math.max(top, w); } }
+  const extra = {
+    tons: Math.floor(kg / 1000), itv: ss.filter((s) => s.dayId === 'interwaly').length,
+    cardioH: Math.floor(ss.reduce((n, s) => n + ((s.cardio && +s.cardio.min) || 0), 0) / 60), ups,
+    early: +ss.some((s) => s.start && hour(s) < 7), night: +ss.some((s) => s.start && hour(s) >= 21),
+    vac: +ss.some((s) => s.dayId === VAC.id), weekend: +ss.some((s) => [0, 6].includes(parseDate(s.date).getDay())),
+    marathon: +ss.some((s) => s.sets && s.end - s.start >= 36e5),
+    comeback: +(state.breaks || []).some((b) => ss.some((s) => s.date > b.to)),
+  };
+  return { ...extra, streak, best, perfect, bestPerfect, weekNo, total: state.sessions.length, pull, done: byWeek[curKey] || new Set(), onBreak: breakOn(today()), vacGot: vacGot[curKey] || 0, vacNeed: vacNeed(cur[0]) };
 }
-// Odznaki-neony: zgaszone, dopóki nie zdobyte; potem świecą w kolorze swojej rodziny.
+// Odznaki-neony (rysunki w badges.js): zgaszone, dopóki nie zdobyte; potem świecą w dwóch kolorach.
 const BADGES = [
-  { key: 'best', title: 'Treningi z rzędu', levels: [3, 5, 10, 20, 30, 50], neon: '#ff7a1a', shape: 'flame',
+  { key: 'best', title: 'Treningi z rzędu', levels: [3, 5, 10, 20, 30, 50], art: 'flame', colors: ['#ff5a1f', '#ffd23f'],
     titles: ['Rozgrzany', 'Na fali', 'Maszyna', 'Nie do zatrzymania', 'Żelazna wola', 'Legenda'], name: (n) => `${n} treningów z rzędu` },
-  { key: 'bestPerfect', title: 'Pełne tygodnie z rzędu', levels: [1, 2, 4, 8, 12], neon: '#c77dff', shape: 'calendar',
+  { key: 'bestPerfect', title: 'Pełne tygodnie z rzędu', levels: [1, 2, 4, 8, 12], art: 'calendar', colors: ['#b56bff', '#ff6bd6'],
     titles: ['Pełny tydzień', 'Dwa z rzędu', 'Miesiąc bez pudła', 'Dwa miesiące', 'Kwartał mistrza'], name: (n) => (n === 1 ? 'Tydzień 5/5' : `${n} tyg. 5/5 z rzędu`) },
-  { key: 'total', title: 'Wszystkie treningi', levels: [1, 10, 25, 50, 100], neon: '#3fb6ff', shape: 'shield',
-    titles: ['Pierwszy krok', 'Dycha', 'Ćwierć setki', 'Półsetka', 'Setka'], name: (n) => (n === 1 ? 'Pierwszy trening' : `${n} treningów`) },
-  { key: 'pull', title: 'Podciągnięcia w jednej serii', levels: [6, 8, 10, 12], neon: '#5cff7a', shape: 'bar',
+  { key: 'total', title: 'Wszystkie treningi', levels: [1, 10, 25, 50, 100, 200], art: 'shield', colors: ['#2f9bf5', '#dff3ff'],
+    titles: ['Pierwszy krok', 'Dycha', 'Ćwierć setki', 'Półsetka', 'Setka', 'Dwie setki'], name: (n) => (n === 1 ? 'Pierwszy trening' : `${n} treningów`) },
+  { key: 'pull', title: 'Podciągnięcia w jednej serii', levels: [6, 8, 10, 12], art: 'bar', colors: ['#3dff7a', '#eafff0'],
     titles: ['Sześć czystych', 'Ósemka', 'Dziesiątka', 'Gotowy na muscle-up'], name: (n) => `${n} podciągnięć w serii` },
+  { key: 'tons', title: 'Przerzucone tony', levels: [1, 5, 10, 25, 50, 100], art: 'kettle', colors: ['#ff3b4e', '#ffe9ec'],
+    titles: ['Pierwsza tona', 'Pięć ton', 'Ciężarówka', 'Dźwig', 'Megatona', 'Tytan'], name: (n) => `${n} t ciężaru łącznie` },
+  { key: 'ups', title: 'Dołożony ciężar', levels: [1, 5, 10, 25, 50], art: 'hex', colors: ['#19e6c2', '#ffe14d'],
+    titles: ['W górę', 'Rośniesz', 'Progres', 'Coraz ciężej', 'Bez sufitu'], name: (n) => (n === 1 ? 'Pierwszy raz więcej na sztandze' : `${n} razy dołożony ciężar`) },
+  { key: 'itv', title: 'Interwały', levels: [1, 5, 10, 25], art: 'watch', colors: ['#ffd23f', '#49e0ff'],
+    titles: ['Pierwszy sprint', 'Sprinter', 'Płuca ze stali', 'Turbo'], name: (n) => (n === 1 ? 'Pierwsze interwały' : `${n} treningów interwałowych`) },
+  { key: 'cardioH', title: 'Godziny cardio', levels: [1, 5, 10, 25], art: 'heart', colors: ['#ff4d8d', '#ffe3ee'],
+    titles: ['Serce w ruchu', 'Wytrwały', 'Silnik', 'Diesel'], name: (n) => (n === 1 ? 'Godzina cardio łącznie' : `${n} godzin cardio łącznie`) },
+  ...[
+    ['early', 'sun', ['#ff9f1a', '#ffe14d'], 'Ranny ptaszek', 'Trening przed 7:00'],
+    ['night', 'moon', ['#5b8cff', '#ffe14d'], `Nocny ${USER}`, 'Trening po 21:00'],
+    ['vac', 'palm', ['#3dff7a', '#ffd23f'], 'Wakacyjny wojownik', 'Minimum bez siłowni zrobione'],
+    ['comeback', 'back', ['#49e0ff', '#ffe14d'], 'Powrót', 'Trening po przerwie'],
+    ['weekend', 'star', ['#ffc800', '#fff6cf'], 'Nadgodziny', 'Trening w weekend'],
+    ['marathon', 'glass', ['#c77dff', '#ffd23f'], 'Maraton', 'Trening siłowy ponad godzinę'],
+  ].map(([key, art, colors, title, desc]) => ({ key, group: 'Specjalne', levels: [1], art, colors, titles: [title], name: () => desc, single: true })),
 ];
-const NEON_SHAPES = {
-  flame: { d: ['M50 7 C56 26 80 38 80 62 A30 30 0 0 1 20 62 C20 50 26 41 32 35 C34 44 39 49 44 51 C42 32 44 18 50 7 Z'], y: 74, size: 24 },
-  calendar: { d: ['M28 22 H72 A12 12 0 0 1 84 34 V76 A12 12 0 0 1 72 88 H28 A12 12 0 0 1 16 76 V34 A12 12 0 0 1 28 22 Z', 'M16 42 H84', 'M34 13 V29', 'M66 13 V29'], y: 76, size: 27 },
-  shield: { d: ['M50 8 L84 21 V50 C84 70 69 85 50 93 C31 85 16 70 16 50 V21 Z', 'M39 33 H61', 'M36 26 V40', 'M64 26 V40'], y: 73, size: 23 },
-  bar: { d: ['M10 18 H90', 'M20 18 V92', 'M80 18 V92', 'M38 18 L43 42 H57 L62 18', 'M50 26 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0'], y: 80, size: 25 },
-};
-function neon(b, n, on, cls = '') {
-  const sh = NEON_SHAPES[b.shape];
-  const size = String(n).length > 2 ? sh.size - 6 : sh.size;
-  const art = sh.d.map((d) => `<path d="${d}"/>`).join('') + `<text x="50" y="${sh.y}" text-anchor="middle" font-size="${size}">${n}</text>`;
-  return `<svg class="neon ${on ? 'on' : 'off'} ${cls}" viewBox="-8 -8 116 116" style="--c:${b.neon}" aria-hidden="true"><g class="glow">${art}</g><g class="core">${art}</g></svg>`;
-}
-const allBadges = (g = game()) => BADGES.flatMap((b) => b.levels.map((n, i) => ({ id: `${b.key}-${n}`, b, n, title: b.titles[i], desc: b.name(n), on: g[b.key] >= n })));
+const allBadges = (g = game()) => BADGES.flatMap((b) => b.levels.map((n, i) => ({ id: `${b.key}-${n}`, b, n, art: b.art, colors: b.colors, num: b.single ? null : n, title: b.titles[i], desc: b.name(n), on: g[b.key] >= n })));
 const earnedBadges = (g = game()) => allBadges(g).filter((x) => x.on);
 
 /* ---------- Progresja ćwiczenia ---------- */
@@ -410,6 +426,7 @@ async function finishWorkout() {
   draft = null;
   save();
   go(ui.summary ? 'summary' : 'plan');
+  if (ui.summary && ui.summary.badges.length) { const ids = ui.summary.badges; setTimeout(() => showUnlocks(ids), 900); }
 }
 
 /* ---------- Interwały ---------- */
@@ -433,8 +450,11 @@ function itvNow(it) {
   return null;
 }
 function logCardio(dayId, cardio) {
+  const had = earnedBadges().map((x) => x.id);
   state.sessions.push({ id: Date.now().toString(36), dayId, date: today(), start: Date.now(), end: Date.now(), cardio });
   save();
+  const ids = earnedBadges().filter((x) => !had.includes(x.id)).map((x) => x.id);
+  if (ids.length) setTimeout(() => showUnlocks(ids), 700);
   toast(`Zapisane · ${game().streak} z rzędu`);
 }
 
@@ -655,9 +675,13 @@ function viewSummary() {
 }
 
 function badgeTile(x, isNew) {
-  return `<div class="neon-tile ${x.on ? 'on' : ''}" role="img" aria-label="${x.title}: ${x.desc}${x.on ? ', zdobyta' : ', do zdobycia'}">
-    ${isNew ? '<span class="new-tag">Nowa</span>' : ''}${neon(x.b, x.n, x.on, isNew ? 'flicker' : '')}
-    <b>${x.title}</b><small>${x.desc}</small></div>`;
+  return `<button class="neon-tile ${x.on ? 'on' : ''}" data-action="badge" data-id="${x.id}" aria-label="${x.title}: ${x.desc}${x.on ? ', zdobyta' : ', do zdobycia'}">
+    ${isNew ? '<span class="new-tag">Nowa</span>' : ''}${badgeSvg(x, x.on, isNew ? 'flicker' : '')}
+    <b>${x.title}</b><small>${x.desc}</small></button>`;
+}
+function showUnlocks(ids) {
+  const items = allBadges().filter((x) => ids.includes(x.id));
+  if (items.length) badgeShow(items, true, () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(1, f), i * 110)));
 }
 
 function viewPath() {
@@ -715,10 +739,13 @@ function viewPath() {
   const list = allBadges(g);
   const seen = state.seenBadges || [];
   const fresh = list.filter((x) => x.on && !seen.includes(x.id)).map((x) => x.id);
-  const badges = BADGES.map((b) => {
+  const groups = [...new Set(BADGES.map((b) => b.group || b.title))];
+  const badges = groups.map((title) => {
+    const mine = list.filter((x) => (x.b.group || x.b.title) === title), b = mine[0].b;
     const have = g[b.key], nxt = b.levels.find((n) => n > have);
-    return `<div class="badges"><div class="row spread"><b>${b.title}</b><span class="muted small">${nxt ? `masz ${have} · następna za ${nxt - have}` : 'komplet'}</span></div>
-      <div class="neon-grid">${list.filter((x) => x.b === b).map((x) => badgeTile(x, fresh.includes(x.id))).join('')}</div></div>`;
+    const hint = b.group ? `${mine.filter((x) => x.on).length} z ${mine.length}` : nxt ? `masz ${have} · następna za ${nxt - have}` : 'komplet';
+    return `<div class="badges"><div class="row spread"><b>${title}</b><span class="muted small">${hint}</span></div>
+      <div class="neon-grid">${mine.map((x) => badgeTile(x, fresh.includes(x.id))).join('')}</div></div>`;
   }).join('');
   const onBadges = ui.pathTab === 'badges';
   if (onBadges && fresh.length) setTimeout(() => { state.seenBadges = seen.concat(fresh); save(); }, 0);
@@ -1165,6 +1192,8 @@ const actions = {
   'summary-done'() { ui.summary = null; go('path'); },
   node(el) { ui.sel = +el.dataset.i; go('plan'); },
   'open-break'() { go('break'); },
+  badge(el) { const x = allBadges().find((b) => b.id === el.dataset.id); if (x) badgeShow([x], false); },
+  'unlock-next'() { const u = $('#unlock'); if (u && u._next) u._next(); },
   'path-tab'(el) { ui.pathTab = el.dataset.t; render(); window.scrollTo(0, 0); },
   'vac-node'() {
     const dates = weekDates(), t = (new Date().getDay() + 6) % 7;
