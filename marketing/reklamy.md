@@ -120,7 +120,7 @@ Każda grupa hooków ma swój wariant strony, żeby nagłówek zgadzał się z r
 - **Grupa D („okłamuje")** jest najbardziej klikalna i najbardziej ryzykowna. Meta i TikTok potrafią odrzucać reklamy, które atakują grupę zawodową albo sugerują oszustwo. Hooki 19–21 celują w mit, a nie w ludzi, i są bezpieczniejsze niż 18.
 - **Kwoty za trenera** (500–600 zł) są orientacyjne. Podmień na stawki ze swojego miasta, żeby nikt nie zarzucił Ci zmyślania.
 - **Nie obiecuj efektów** w rodzaju „+10 kg mięśni w rok". Strona mówi wprost, że gwarancji nie ma, i reklama powinna się z tym zgadzać.
-- **„Co jeść"**: aplikacja ma już kalkulator zapotrzebowania i 40 przepisów przeliczanych pod kalorie i białko użytkownika, więc możesz to obiecywać wprost („przepisy policzone na Twoje zapotrzebowanie").
+- **„Co jeść"**: aplikacja ma już kalkulator zapotrzebowania i 240 przepisów przeliczanych pod kalorie i białko użytkownika, więc możesz to obiecywać wprost („przepisy policzone na Twoje zapotrzebowanie").
 - Hooki 22, 24, 27–29 oraz Body 2 są w pierwszej osobie i opowiadają historię, którą założyłem. Zostaw tylko to, co jest o Tobie prawdziwe, resztę przepisz.
 
 
@@ -162,7 +162,7 @@ Linki: każda grupa ma własny nagłówek na stronie. Na wejściu strona pyta o 
 44. Keto, pudełka, post przerywany. Każda dieta działa z tego samego powodu: jesz mniej, niż spalasz.
 45. Nie potrzebujesz nowej diety. Potrzebujesz wiedzieć, ile białka jest w Twoim obiedzie.
 46. Spaghetti bolognese na redukcji? Tak. Tylko z policzoną porcją.
-47. 40 przepisów, zero jarmużu z nasionami chia. Jajecznica, kurczak z ryżem, makaron.
+47. 240 przepisów, zero jarmużu z jagodami goji. Jajecznica, kurczak z ryżem, makaron.
 48. Wpisujesz wagę, wzrost i cel. Dostajesz gramatury na śniadanie, lunch, obiad i kolację.
 
 ## J. Efekt jo-jo i „waga wraca"
@@ -199,7 +199,7 @@ Większość ludzi odchudza się tak samo: mało jedzenia, dużo biegania, i tak
 
 Działa coś znacznie nudniejszego. Niewielki deficyt kalorii, około 15%. Dużo białka, żeby organizm nie zjadał mięśni. Trzy treningi siłowe w tygodniu i dwa krótkie cardio.
 
-Zrobiłem aplikację, która to wszystko liczy i prowadzi. Na początku odpowiadasz na dwa pytania: kim jesteś i jaki masz cel. Dostajesz plan treningów na cały tydzień, kalkulator kalorii i 40 prostych przepisów z gramaturami policzonymi pod Ciebie. A żeby się chciało wracać, jest seria dni, odznaki i fanfary po każdym treningu.
+Zrobiłem aplikację, która to wszystko liczy i prowadzi. Na początku odpowiadasz na dwa pytania: kim jesteś i jaki masz cel. Dostajesz plan treningów na cały tydzień, kalkulator kalorii i 240 prostych przepisów z gramaturami policzonymi pod Ciebie. A żeby się chciało wracać, jest seria dni, odznaki i fanfary po każdym treningu.
 
 9 zł za pierwszy miesiąc, potem 49 zł. Rezygnujesz, kiedy chcesz.
 

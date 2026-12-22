@@ -491,7 +491,13 @@ body.locked #view, body.locked #tabs { display: none; }
 .video-slot small { color: var(--muted); font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
 .mealtabs { margin-bottom: 10px; }
 .mealtabs button { font-size: 14px; min-height: 46px; padding: 0 4px; }
-.dietchips { margin: 0 0 14px; gap: 8px; }
+.dietchips { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; margin: 0 -16px 14px; padding: 2px 16px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.dietchips::-webkit-scrollbar { display: none; }
+.dietchips button { flex: 0 0 auto; white-space: nowrap; }
+.dietchips i { flex: 0 0 2px; background: var(--line); border-radius: 1px; margin: 6px 2px; }
+.card.closable { position: relative; padding-right: 52px; }
+.card-x { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; border-radius: 12px; color: var(--muted); font-size: 18px; font-weight: 900; }
+.card-x:active { background: rgba(255,255,255,.08); }
 .dietchips button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--line); font-weight: 800; font-size: 14px; color: var(--muted); background: var(--bg); }
 .dietchips button.on { border-color: var(--orange); color: var(--orange); background: color-mix(in srgb, var(--orange) 12%, var(--bg)); }
 .recipes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }

@@ -68,7 +68,11 @@ const FOOD = {
 };
 
 const MEALS = [['s', 'Śniadanie', 0.25], ['l', 'Lunch', 0.25], ['o', 'Obiad', 0.3], ['k', 'Kolacja', 0.2]];
-const DIETS = [['all', 'Wszystkie'], ['mieso', 'Mięso'], ['ryba', 'Ryby i owoce morza'], ['wege', 'Wege']];
+const DIETS = [['all', 'Wszystkie'], ['mieso', 'Mięso'], ['ryba', 'Ryby'], ['wege', 'Wege'], ['vegan', 'Wegańskie']];
+const FREE = [['gluten', 'Bez glutenu'], ['nabial', 'Bez nabiału'], ['jajka', 'Bez jajek'], ['orzechy', 'Bez orzechów'], ['soja', 'Bez soi']];
+// Filtry przepisów są zapisane razem z danymi użytkownika, więc zostają po zamknięciu aplikacji i na innych urządzeniach.
+const foodPrefs = () => state.foodPrefs || { diet: 'all', free: [] };
+const recipeFits = (r, f) => (f.diet === 'all' || (f.diet === 'vegan' ? r.vegan : r.diet === f.diet)) && !f.free.some((a) => r.has.includes(a));
 
 // [id, posiłek, nazwa, dieta, minuty, składniki {id: gramy}, dodatki, kroki]
 const RECIPES = [
@@ -248,18 +252,19 @@ const macroRow = (m) => `<div class="macros"><span><b>${Math.round(m.kcal)}</b> 
 const foodImg = (r) => `<div class="food-img" data-diet="${r.diet}"><img src="img/food/${r.id}.jpg" alt="" loading="lazy" onerror="this.remove()"></div>`;
 function foodRecipes() {
   const t = foodTargets(state.food);
-  const diet = ui.foodDiet || 'all';
-  const head = t
-    ? `<div class="card tint" data-color="orange"><p class="eyebrow" style="color:var(--acc)">Policzone pod Ciebie</p><p style="margin-top:6px">Twój dzień: <b>${t.kcal} kcal</b> i <b>${t.p} g białka</b>. Wybierz po jednym przepisie z każdego rzędu. Gramatury są już przeliczone.</p></div>`
-    : `<div class="card tint" data-color="orange"><p>Przepisy pokazują porcje standardowe. Policz swoje zapotrzebowanie, a gramatury dopasują się do Ciebie.</p><button class="btn" style="margin-top:12px" data-action="food-tab" data-t="calc">Policz zapotrzebowanie</button></div>`;
+  const f = foodPrefs();
+  const x = '<button class="card-x" data-action="food-info-x" aria-label="Zamknij informację">✕</button>';
+  const head = f.infoOff ? '' : t
+    ? `<div class="card tint closable" data-color="orange">${x}<p class="eyebrow" style="color:var(--acc)">Policzone pod Ciebie</p><p style="margin-top:6px">Twój dzień: <b>${t.kcal} kcal</b> i <b>${t.p} g białka</b>. Wybierz po jednym przepisie z każdego rzędu. Gramatury są już przeliczone.</p></div>`
+    : `<div class="card tint closable" data-color="orange">${x}<p>Przepisy pokazują porcje standardowe. Policz swoje zapotrzebowanie, a gramatury dopasują się do Ciebie.</p><button class="btn" style="margin-top:12px" data-action="food-tab" data-t="calc">Policz zapotrzebowanie</button></div>`;
   const row = ([k, name, share]) => {
-    const list = RECIPES.filter((r) => r.meal === k && (diet === 'all' || r.diet === diet));
+    const list = RECIPES.filter((r) => r.meal === k && recipeFits(r, f));
     const goal = t ? `około ${Math.round(t.kcal * share / 10) * 10} kcal · ${Math.round(t.p * share)} g białka` : `${list.length} przepisów`;
     return `<section class="mealrow"><div class="row spread mealhead"><h2>${name}</h2><span class="eyebrow">${goal}</span></div>
-      <div class="slider" tabindex="0" role="group" aria-label="${name}: przepisy, przewiń w bok">${list.map((r) => { const m = macros(scaleRecipe(r, t).ing); return `<button class="recipe" data-action="recipe" data-id="${r.id}">${foodImg(r)}<span class="recipe-body"><b>${r.name}</b><small>${r.min} min · ${Math.round(m.kcal)} kcal · ${Math.round(m.p)} g białka</small></span></button>`; }).join('') || '<p class="muted" style="padding:12px 4px">Brak przepisów w tym filtrze.</p>'}</div></section>`;
+      <div class="slider" tabindex="0" role="group" aria-label="${name}: przepisy, przewiń w bok">${list.map((r) => { const m = macros(scaleRecipe(r, t).ing); return `<button class="recipe" data-action="recipe" data-id="${r.id}">${foodImg(r)}<span class="recipe-body"><b>${r.name}</b><small>${r.min} min · ${Math.round(m.kcal)} kcal · ${Math.round(m.p)} g białka</small></span></button>`; }).join('') || '<p class="muted" style="padding:12px 4px">Brak przepisów przy tych filtrach. Wyłącz któryś z nich.</p>'}</div></section>`;
   };
   return `${head}
-    <div class="chips dietchips">${DIETS.map(([k, n]) => `<button data-action="food-diet" data-t="${k}" class="${diet === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div class="dietchips" role="group" aria-label="Filtry przepisów">${DIETS.map(([k, n]) => `<button data-action="food-diet" data-t="${k}" aria-pressed="${f.diet === k}" class="${f.diet === k ? 'on' : ''}">${n}</button>`).join('')}<i></i>${FREE.map(([k, n]) => `<button data-action="food-free" data-t="${k}" aria-pressed="${f.free.includes(k)}" class="${f.free.includes(k) ? 'on' : ''}">${n}</button>`).join('')}</div>
     ${MEALS.map(row).join('')}`;
 }
 function foodRecipe(r) {
@@ -267,8 +272,8 @@ function foodRecipe(r) {
   const s = scaleRecipe(r, t), m = macros(s.ing);
   return `<div class="rmodal-head"><h2 id="rmodal-title">${r.name}</h2><button class="icon-btn" data-action="recipe-close" aria-label="Zamknij przepis">✕</button></div>
     ${foodImg(r)}
-    <div class="card"><p class="eyebrow">${MEALS.find((x) => x[0] === r.meal)[1]} · ${r.min} min · ${s.scaled ? 'porcja policzona pod Ciebie' : 'porcja standardowa'}</p>${macroRow(m)}
-      ${s.scaled ? `<p class="muted small" style="margin-top:8px">Cel na ten posiłek: ${Math.round(s.target.kcal)} kcal i ${Math.round(s.target.p)} g białka.${m.p < s.target.p * 0.9 ? ` Do celu brakuje około ${Math.round(s.target.p - m.p)} g białka. Dołóż np. ${Math.round((s.target.p - m.p) / 0.11 / 10) * 10} g skyru.` : ''}</p>` : '<button class="btn ghost" style="margin-top:12px;width:100%" data-action="food-tab" data-t="calc">Dopasuj porcję do siebie</button>'}</div>
+    <div class="card"><p class="eyebrow">${MEALS.find((x) => x[0] === r.meal)[1]} · ${r.min} min · ${r.diet === 'mieso' ? 'mięso' : r.diet === 'ryba' ? 'ryba' : r.vegan ? 'wegańskie' : 'wege'}${FREE.filter(([k]) => k === 'gluten' || k === 'nabial').filter(([k]) => !r.has.includes(k)).map(([, n]) => ' · ' + n.toLowerCase()).join('')} · ${s.scaled ? 'porcja policzona pod Ciebie' : 'porcja standardowa'}</p>${macroRow(m)}
+      ${s.scaled ? `<p class="muted small" style="margin-top:8px">Cel na ten posiłek: ${Math.round(s.target.kcal)} kcal i ${Math.round(s.target.p)} g białka.${m.p < s.target.p * 0.9 ? ` Do celu brakuje około ${Math.round(s.target.p - m.p)} g białka. Dołóż trochę więcej głównego źródła białka z tego przepisu.` : ''}</p>` : '<button class="btn ghost" style="margin-top:12px;width:100%" data-action="food-tab" data-t="calc">Dopasuj porcję do siebie</button>'}</div>
     <div class="card"><h2 style="font-size:18px;color:var(--text)">Składniki</h2>
       <ul class="ingredients">${Object.entries(s.ing).map(([id, g]) => `<li><span>${FOOD[id][0]}</span><b>${amountLabel(id, g)}</b></li>`).join('')}</ul>
       ${r.extra ? `<p class="muted small" style="margin-top:10px">Do smaku: ${r.extra}.</p>` : ''}</div>
@@ -320,9 +325,13 @@ function openRecipe(id, from) {
   document.body.appendChild(m); document.body.classList.add('rmodal-open');
   m.firstChild.focus({ preventScroll: true });
 }
+// Pasek filtrów przewija się w bok: po przerysowaniu wraca w to samo miejsce.
+const keepChips = () => { const el = document.querySelector('.dietchips'), x = el ? el.scrollLeft : 0; return () => { const n = document.querySelector('.dietchips'); if (n) n.scrollLeft = x; }; };
 const FOOD_ACTIONS = {
   'food-tab'(el) { closeRecipe(); ui.foodTab = el.dataset.t; render(); window.scrollTo(0, 0); },
-  'food-diet'(el) { ui.foodDiet = el.dataset.t; render(); },
+  'food-diet'(el) { const x = keepChips(); state.foodPrefs = { ...foodPrefs(), diet: el.dataset.t }; save(); render(); x(); },
+  'food-free'(el) { const x = keepChips(); const f = foodPrefs(), k = el.dataset.t; state.foodPrefs = { ...f, free: f.free.includes(k) ? f.free.filter((a) => a !== k) : [...f.free, k] }; save(); render(); x(); },
+  'food-info-x'() { state.foodPrefs = { ...foodPrefs(), infoOff: true }; save(); render(); toast(foodTargets(state.food) ? 'Ukryte. Cel zmienisz w zakładce Kalkulator.' : 'Ukryte. Zapotrzebowanie policzysz w zakładce Kalkulator.'); },
   recipe(el) { openRecipe(el.dataset.id, el); },
   'recipe-close'() { closeRecipe(); },
   'fc-set'(el) { const f = readCalc(); f[el.dataset.k] = el.dataset.k === 'act' ? +el.dataset.v : el.dataset.v; state.food = f; save(); render(); },
