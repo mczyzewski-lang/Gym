@@ -1,4 +1,6 @@
 'use strict';
+const LOGO_FLAME = 'M270 30 C262 110 330 150 352 214 C366 190 364 160 356 136 C418 196 432 296 396 350 C368 392 318 412 258 412 C192 412 140 380 122 326 C104 270 128 222 160 186 C158 214 164 236 178 250 C170 196 190 150 216 116 C236 90 262 66 270 30 Z';
+const LOGO_COLORS = ['#7a2bd6', '#d63384', '#ff7a1a', '#ffd23f'], LOGO_SCALES = [1, 0.74, 0.5, 0.3], LOGO_DX = [0, 6, 10, 12];
 /* Odznaki-neony: rysunek (SVG do listy, canvas do tekstur) i podgląd 3D w three.js. */
 const CIRCLE = 'M50 4 a46 46 0 1 0 .01 0 Z';
 // tubes: [ścieżka, numer koloru]; plate: sylwetka płytki pod neonem; num: [y, rozmiar] dla liczby poziomu
@@ -27,8 +29,31 @@ const BADGE_ART = {
   glass: { plate: [CIRCLE], tubes: [['M28 14 H72', 0], ['M28 86 H72', 0], ['M33 14 C33 36 47 42 50 50 C53 42 67 36 67 14', 0], ['M33 86 C33 64 47 58 50 50 C53 58 67 64 67 86', 0], ['M41 80 C44 73 56 73 59 80 Z', 1], ['M50 54 V66', 1]] },
 };
 
+// logo-płomień przeskalowany do pola 100×100
+const fitPath = (d, k, dx, dy) => { let i = 0; return d.replace(/-?\d+(\.\d+)?/g, (v) => +(i++ % 2 ? (v - 404) * k + dy : (v - 256) * k + dx).toFixed(1)); };
+const KEY_OUT = fitPath(LOGO_FLAME, 0.235, 50, 94), KEY_IN = fitPath(LOGO_FLAME, 0.235 * 0.42, 51, 46);
+const ray = (r1, r2, n, off = 0) => Array.from({ length: n }, (_, k) => { const a = off + (k * 6.2832) / n, c = Math.cos(a), s = Math.sin(a); return `M${(50 + c * r1).toFixed(1)} ${(50 + s * r1).toFixed(1)} L${(50 + c * r2).toFixed(1)} ${(50 + s * r2).toFixed(1)}`; }).join(' ');
+Object.assign(BADGE_ART, {
+  trophy: { plate: ['M14 8 H86 V44 L68 62 V92 H32 V62 L14 44 Z'], tubes: [['M30 12 H70 V36 C70 52 62 60 50 60 C38 60 30 52 30 36 Z', 0], ['M30 20 H18 C18 34 24 40 32 43', 1], ['M70 20 H82 C82 34 76 40 68 43', 1], ['M50 60 V76 M40 76 H60', 0], ['M34 88 H66', 1]], num: [46, 20] },
+  key: { plate: [KEY_OUT], tubes: [[KEY_OUT, 0], [KEY_IN, 1]], num: [84, 22] },
+  plate: { plate: [CIRCLE], tubes: [['M50 12 a38 38 0 1 0 .01 0 Z', 0], ['M50 22 a28 28 0 1 0 .01 0 Z', 1]], num: [58, 22] },
+  loop: { plate: [CIRCLE], tubes: [['M18 50 A32 32 0 0 1 78 34', 0], ['M68 28 L80 35 L80 20', 0], ['M82 50 A32 32 0 0 1 22 66', 1], ['M32 72 L20 65 L20 80', 1]], num: [59, 22] },
+  barbell: { plate: ['M6 8 H94 V98 H6 Z'], tubes: [['M4 38 H96', 1], ['M22 22 V54', 0], ['M31 14 V62', 0], ['M78 22 V54', 0], ['M69 14 V62', 0]], num: [92, 24] },
+  peak: { plate: ['M2 92 L36 20 L52 44 L64 28 L98 92 Z', 'M32 6 H58 V30 H32 Z'], tubes: [['M6 90 L38 30 L52 54 L64 38 L94 90 Z', 0], ['M38 30 V10 L54 16 L38 22', 1]], num: [84, 20] },
+  ribbon: { plate: ['M50 38 a28 28 0 1 0 .01 0 Z', 'M22 4 H78 L66 46 H34 Z'], tubes: [['M50 38 a28 28 0 1 0 .01 0 Z', 0], ['M36 42 L26 8 H44 L50 24 L56 8 H74 L64 42', 1]], num: [75, 24] },
+  gem: { plate: ['M26 18 H74 L94 42 L50 92 L6 42 Z'], tubes: [['M26 18 H74 L94 42 L50 92 L6 42 Z', 0], ['M6 42 H94', 1], ['M26 18 L38 42 M74 18 L62 42 M50 18 V42', 1]], num: [70, 18] },
+  snow: { plate: [CIRCLE], tubes: [['M50 10 V90 M15 30 L85 70 M15 70 L85 30', 0], ['M42 18 L50 26 L58 18 M42 82 L50 74 L58 82', 1], ['M17 41 L28 38 L25 27 M83 59 L72 62 L75 73 M17 59 L28 62 L25 73 M83 41 L72 38 L75 27', 1], ['M50 41 L58 45.5 V54.5 L50 59 L42 54.5 V45.5 Z', 1]] },
+  burst: { plate: [CIRCLE], tubes: [[ray(12, 30, 8), 0], [ray(20, 40, 8, 0.3927), 1], ['M50 46 a4 4 0 1 0 .01 0 Z', 1]] },
+  rings: { plate: [CIRCLE], tubes: [['M36 26 a24 24 0 1 0 .01 0 Z', 0], ['M64 26 a24 24 0 1 0 .01 0 Z', 1]] },
+});
+// szczebel odznaki: rząd świecących punktów pod płytką
+const tierDots = (x) => Array.from({ length: x.tier || 0 }, (_, k) => [`M${50 + (k - (x.tier - 1) / 2) * 8} 106.4 a1.6 1.6 0 1 0 .01 0 Z`, 1]);
+const tubesOf = (x) => BADGE_ART[x.art].tubes.concat(tierDots(x));
+
 document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="nb-plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27343b"/><stop offset="1" stop-color="#10181c"/></linearGradient>
+  <linearGradient id="nb-plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232f35"/><stop offset="1" stop-color="#0f1619"/></linearGradient>
+  <linearGradient id="nb-bevel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5c66"/><stop offset=".45" stop-color="#1b252a"/><stop offset="1" stop-color="#05080a"/></linearGradient>
+  <radialGradient id="nb-sheen" cx=".3" cy=".18" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>
   <filter id="nb-halo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
   <filter id="nb-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
   <filter id="nb-drop" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter></defs></svg>`);
@@ -36,13 +61,13 @@ document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="
 function badgeSvg(x, on, cls = '') {
   const a = BADGE_ART[x.art];
   const big = x.num != null && String(x.num).length > 2;
-  const art = a.tubes.map(([d, c]) => `<path class="c${c}" d="${d}"/>`).join('') +
+  const art = tubesOf(x).map(([d, c]) => `<path class="c${c}" d="${d}"/>`).join('') +
     (x.num != null && a.num ? `<text class="c1" x="50" y="${a.num[0]}" text-anchor="middle" font-size="${a.num[1] - (big ? 6 : 0)}">${x.num}</text>` : '');
   const plate = a.plate.map((d) => `<path d="${d}"/>`).join('');
   return `<svg class="nb ${on ? 'on' : 'off'} ${cls}" viewBox="-12 -12 124 124" style="--c0:${x.colors[0]};--c1:${x.colors[1]}" aria-hidden="true">
-    <g class="drop" filter="url(#nb-drop)" transform="translate(0 5)">${plate}</g><g class="plate">${plate}</g><g class="rim" transform="translate(0 -1.2)">${plate}</g>
-    ${on ? `<g class="halo" filter="url(#nb-halo)">${art}</g><g class="tube">${art}</g><g class="soft" filter="url(#nb-soft)">${art}</g><g class="core">${art}</g>`
-      : `<g class="sh" filter="url(#nb-soft)" transform="translate(0 2)">${art}</g><g class="body">${art}</g><g class="hi" transform="translate(-.5 -1.1)">${art}</g>`}</svg>`;
+    <g class="drop" filter="url(#nb-drop)" transform="translate(0 5)">${plate}</g><g class="bevel">${plate}</g><g class="plate">${plate}</g>${on ? `<g class="wash">${plate}</g>` : ''}<g class="sheen">${plate}</g>
+    ${on ? `<g class="sh" filter="url(#nb-soft)" transform="translate(0 2.2)">${art}</g><g class="halo" filter="url(#nb-halo)">${art}</g><g class="tube">${art}</g><g class="soft" filter="url(#nb-soft)">${art}</g><g class="core">${art}</g>`
+      : `<g class="sh" filter="url(#nb-soft)" transform="translate(0 2.2)">${art}</g><g class="body">${art}</g><g class="lo" transform="translate(.4 1)">${art}</g><g class="hi" transform="translate(-.5 -1.1)">${art}</g>`}</svg>`;
 }
 
 /* ---------- tekstury do 3D ---------- */
@@ -54,7 +79,7 @@ function badgeCanvas(x, layer, size = 768) {
   ctx.lineCap = ctx.lineJoin = 'round';
   const big = x.num != null && String(x.num).length > 2;
   const text = (fn) => { if (x.num == null || !a.num) return; ctx.font = `800 ${a.num[1] - (big ? 6 : 0)}px Nunito, sans-serif`; ctx.textAlign = 'center'; fn(String(x.num), 50, a.num[0]); };
-  const each = (fn) => a.tubes.forEach(([d, c]) => fn(new Path2D(d), c));
+  const each = (fn) => tubesOf(x).forEach(([d, c]) => fn(new Path2D(d), c));
   if (layer === 'face') {
     const g = ctx.createLinearGradient(0, 0, 0, 100); g.addColorStop(0, '#1d282e'); g.addColorStop(1, '#0c1215');
     ctx.fillStyle = g; ctx.fillRect(-12, -12, 124, 124);

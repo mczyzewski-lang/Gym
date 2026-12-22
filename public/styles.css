@@ -407,7 +407,13 @@ body.locked #view, body.locked #tabs { display: none; }
 .nb path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .nb text { font-family: var(--font); font-weight: 800; stroke: none; }
 .nb .drop path { fill: #000; stroke: #000; stroke-width: 12; opacity: .55; }
-.nb .plate path { fill: url(#nb-plate); stroke: url(#nb-plate); stroke-width: 12; }
+.nb .bevel path { fill: url(#nb-bevel); stroke: url(#nb-bevel); stroke-width: 13; }
+.nb .plate path { fill: url(#nb-plate); stroke: url(#nb-plate); stroke-width: 9.5; }
+.nb .wash path { fill: var(--c0); stroke: var(--c0); stroke-width: 9.5; opacity: .13; }
+.nb .sheen path { fill: url(#nb-sheen); stroke: none; }
+.nb .lo path { stroke: #000; stroke-width: 1; opacity: .5; } .nb .lo text { fill: none; }
+.nb.on .sh path, .nb.on .sh text { opacity: .45; }
+.subtabs button { padding-left: 4px; padding-right: 4px; font-size: 14px; white-space: nowrap; }
 .nb .rim path { stroke: rgba(255,255,255,.07); stroke-width: 12; fill: none; mask: none; }
 .nb .rim { display: none; }
 .nb .sh path { stroke: #000; stroke-width: 5; opacity: .75; } .nb .sh text { fill: #000; opacity: .75; }

@@ -200,7 +200,19 @@ function game() {
   const kg = ss.reduce((n, s) => n + Object.values(s.sets || {}).flat().reduce((m, x) => m + x.w * x.r, 0), 0);
   let ups = 0;
   for (const id of Object.keys(EX_BY_ID)) { let top = 0; for (const h of history(id)) { const w = Math.max(0, ...h.sets.map((x) => x.w)); if (top && w > top) ups++; top = Math.max(top, w); } }
+  const allSets = ss.flatMap((s) => Object.values(s.sets || {}).flat());
+  let prs = 0;
+  for (const id of Object.keys(EX_BY_ID)) { let top = 0; for (const h of history(id)) { const v = score(bestSet(h.sets)); if (top && v > top) prs++; top = Math.max(top, v); } }
+  const perDay = {}; ss.forEach((s) => { perDay[s.date] = (perDay[s.date] || 0) + 1; });
+  const md = (s) => s.date.slice(5);
   const extra = {
+    sets: allSets.length, reps: allSets.reduce((n, x) => n + x.r, 0), prs,
+    maxT: Math.floor(Math.max(0, ...ss.map((s) => Object.values(s.sets || {}).flat().reduce((m, x) => m + x.w * x.r, 0))) / 1000),
+    legs: ss.filter((s) => s.dayId === 'nogi').length,
+    keyFull: ss.filter((s) => s.sets && s.dayId !== VAC.id && allEx(dayById(s.dayId)).filter((e) => KEY_EX.has(e.id)).every((e) => (s.sets[e.id] || []).length >= e.sets)).length,
+    weeks: ss.length ? weekNo : 0,
+    xmas: +ss.some((s) => ['12-24', '12-25', '12-26'].includes(md(s))), newyear: +ss.some((s) => md(s) >= '01-01' && md(s) <= '01-07'),
+    dubel: +Object.values(perDay).some((n) => n > 1),
     tons: Math.floor(kg / 1000), itv: ss.filter((s) => s.dayId === 'interwaly').length,
     cardioH: Math.floor(ss.reduce((n, s) => n + ((s.cardio && +s.cardio.min) || 0), 0) / 60), ups,
     early: +ss.some((s) => s.start && hour(s) < 7), night: +ss.some((s) => s.start && hour(s) >= 21),
@@ -224,6 +236,20 @@ const BADGES = [
     titles: ['Pierwsza tona', 'Pięć ton', 'Ciężarówka', 'Dźwig', 'Megatona', 'Tytan'], name: (n) => `${n} t ciężaru łącznie` },
   { key: 'ups', title: 'Dołożony ciężar', levels: [1, 5, 10, 25, 50], art: 'hex', colors: ['#19e6c2', '#ffe14d'],
     titles: ['W górę', 'Rośniesz', 'Progres', 'Coraz ciężej', 'Bez sufitu'], name: (n) => (n === 1 ? 'Pierwszy raz więcej na sztandze' : `${n} razy dołożony ciężar`) },
+  { key: 'prs', title: 'Rekordy życiowe', levels: [1, 5, 10, 25, 50, 100], art: 'trophy', colors: ['#ffc800', '#fff6cf'],
+    titles: ['Pierwszy rekord', 'Łowca rekordów', 'Dycha rekordów', 'Seryjny rekordzista', 'Pół setki PR', 'Sto rekordów'], name: (n) => (n === 1 ? 'Pobity własny rekord w ćwiczeniu' : `${n} pobitych rekordów`) },
+  { key: 'keyFull', title: 'Kluczowe bez wymówek', levels: [1, 5, 10, 25, 50], art: 'key', colors: ['#b56bff', '#ff9f1a'],
+    titles: ['Bez wymówek', 'Fundament', 'Solidna baza', 'Filar', 'Opoka'], name: (n) => (n === 1 ? 'Trening z kompletem kluczowych ćwiczeń' : `${n} treningów z kompletem kluczowych`) },
+  { key: 'sets', title: 'Zrobione serie', levels: [50, 250, 500, 1000, 2500, 5000], art: 'plate', colors: ['#49e0ff', '#ffffff'],
+    titles: ['Rozruch', 'W rytmie', 'Pięćset', 'Tysiąc serii', 'Rzemieślnik', 'Mistrz serii'], name: (n) => `${n} serii łącznie` },
+  { key: 'reps', title: 'Powtórzenia', levels: [500, 2500, 5000, 10000, 25000], art: 'loop', colors: ['#3dff7a', '#ffe14d'],
+    titles: ['Pięć stów', 'Powtarzalny', 'Pięć tysięcy', 'Dziesięć tysięcy', 'Metronom'], name: (n) => `${n.toLocaleString('pl-PL')} powtórzeń łącznie`, short: (n) => (n >= 1000 ? n / 1000 + 'k' : n) },
+  { key: 'maxT', title: 'Tonaż w jednym treningu', levels: [2, 4, 6, 8, 10], art: 'barbell', colors: ['#ff3b4e', '#ffd23f'],
+    titles: ['Dwie tony', 'Cztery tony', 'Sześć ton', 'Osiem ton', 'Dziesięć ton'], name: (n) => `${n} t w jednym treningu` },
+  { key: 'legs', title: 'Dzień nóg', levels: [1, 5, 10, 25, 50], art: 'peak', colors: ['#2f9bf5', '#ffd23f'],
+    titles: ['Nie pomijam nóg', 'Mocne podstawy', 'Kolumny', 'Szczyt', 'Zdobywca'], name: (n) => (n === 1 ? 'Pierwszy trening nóg' : `${n} treningów nóg`) },
+  { key: 'weeks', title: 'Staż', levels: [2, 4, 8, 12, 26, 52], art: 'ribbon', colors: ['#ff6bd6', '#ffe14d'],
+    titles: ['Po rozruchu', 'Miesiąc', 'Dwa miesiące', 'Kwartał', 'Pół roku', 'Rok'], name: (n) => `${n}. tydzień planu` },
   { key: 'itv', title: 'Interwały', levels: [1, 5, 10, 25], art: 'watch', colors: ['#ffd23f', '#49e0ff'],
     titles: ['Pierwszy sprint', 'Sprinter', 'Płuca ze stali', 'Turbo'], name: (n) => (n === 1 ? 'Pierwsze interwały' : `${n} treningów interwałowych`) },
   { key: 'cardioH', title: 'Godziny cardio', levels: [1, 5, 10, 25], art: 'heart', colors: ['#ff4d8d', '#ffe3ee'],
@@ -235,9 +261,19 @@ const BADGES = [
     ['comeback', 'back', ['#49e0ff', '#ffe14d'], 'Powrót', 'Trening po przerwie'],
     ['weekend', 'star', ['#ffc800', '#fff6cf'], 'Nadgodziny', 'Trening w weekend'],
     ['marathon', 'glass', ['#c77dff', '#ffd23f'], 'Maraton', 'Trening siłowy ponad godzinę'],
+    ['xmas', 'snow', ['#7fd8ff', '#ffffff'], 'Świąteczna forma', 'Trening 24–26 grudnia'],
+    ['newyear', 'burst', ['#ff6bd6', '#ffe14d'], 'Noworoczny zryw', 'Trening w pierwszym tygodniu stycznia'],
+    ['dubel', 'rings', ['#ff7a1a', '#49e0ff'], 'Dubel', 'Dwa treningi jednego dnia'],
   ].map(([key, art, colors, title, desc]) => ({ key, group: 'Specjalne', levels: [1], art, colors, titles: [title], name: () => desc, single: true })),
+  { key: 'collected', title: 'Kolekcjoner', levels: [10, 25, 50, 75], art: 'gem', colors: ['#49e0ff', '#ff6bd6'],
+    titles: ['Kolekcjoner', 'Gablota', 'Skarbiec', 'Muzeum neonów'], name: (n) => `${n} zdobytych odznak` },
 ];
-const allBadges = (g = game()) => BADGES.flatMap((b) => b.levels.map((n, i) => ({ id: `${b.key}-${n}`, b, n, art: b.art, colors: b.colors, num: b.single ? null : n, title: b.titles[i], desc: b.name(n), on: g[b.key] >= n })));
+function allBadges(g = game()) {
+  const mk = (b) => b.levels.map((n, i) => ({ id: `${b.key}-${n}`, b, n, tier: b.single ? 0 : i + 1, art: b.art, colors: b.colors, num: b.single ? null : (b.short ? b.short(n) : n), title: b.titles[i], desc: b.name(n), on: g[b.key] >= n }));
+  const base = BADGES.filter((b) => b.key !== 'collected').flatMap(mk);
+  g.collected = base.filter((x) => x.on).length; // odznaki za odznaki
+  return base.concat(BADGES.filter((b) => b.key === 'collected').flatMap(mk));
+}
 const earnedBadges = (g = game()) => allBadges(g).filter((x) => x.on);
 
 /* ---------- Progresja ćwiczenia ---------- */
@@ -476,7 +512,7 @@ function render() {
   if (ui.view !== 'workout') ui.sheet = false;
   keepAwake(ui.view === 'workout' || ui.view === 'interval');
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === ui.tab));
-  const views = { plan: viewPlan, workout: viewWorkout, interval: viewInterval, progress: viewProgress, exercise: viewExercise, settings: viewSettings, summary: viewSummary, path: viewPath, break: viewBreak };
+  const views = { plan: viewPlan, workout: viewWorkout, interval: viewInterval, progress: viewProgress, exercise: viewExercise, settings: viewSettings, summary: viewSummary, path: viewPath, break: viewPath };
   $('#view').innerHTML = views[ui.view]();
   document.body.classList.toggle('sheet-open', ui.view === 'workout' && ui.sheet);
   ui.sheetAnim = false;
@@ -713,8 +749,7 @@ function viewPath() {
   const head = `<div class="card streak ${g.streak ? '' : 'off'}"><div class="row"><span class="flame">${ICON.fire}</span>
       <div><div class="num">${g.streak}</div><p class="eyebrow">${g.streak === 1 ? 'trening z rzędu' : 'treningów z rzędu'}</p></div>
       <div style="margin-left:auto;text-align:right"><p class="eyebrow">Rekord</p><b style="font-size:22px">${g.best}</b></div></div>
-    <p style="margin-top:10px">${msg.trim()}</p>
-    <button class="btn ghost" data-action="open-break" style="margin-top:12px">${g.onBreak ? 'Przerwy' : 'Zaplanuj przerwę'}</button></div>`;
+    <p style="margin-top:10px">${msg.trim()}</p></div>`;
 
   const OFF = [0, -46, -66, -46, 0];
   const nextUp = todays || pending[0];
@@ -752,19 +787,20 @@ function viewPath() {
     return `<div class="badges"><div class="row spread"><b>${title}</b><span class="muted small">${hint}</span></div>
       <div class="neon-grid">${mine.map((x) => badgeTile(x, fresh.includes(x.id))).join('')}</div></div>`;
   }).join('');
-  const onBadges = ui.pathTab === 'badges';
+  const tab = ui.pathTab || 'path', onBadges = tab === 'badges';
   if (onBadges && fresh.length) setTimeout(() => { state.seenBadges = seen.concat(fresh); save(); }, 0);
   const count = earnedBadges(g).length, all = BADGES.reduce((n, b) => n + b.levels.length, 0);
 
   return `<div class="top"><div class="hello"><p>${USER}</p><h1>Ścieżka</h1></div><button class="icon-btn" data-action="settings" aria-label="Ustawienia">⚙</button></div>
-    <div class="seg subtabs" role="tablist"><button role="tab" aria-selected="${!onBadges}" data-action="path-tab" data-t="path" class="${onBadges ? '' : 'on'}">Ścieżka</button>
-      <button role="tab" aria-selected="${onBadges}" data-action="path-tab" data-t="badges" class="${onBadges ? 'on' : ''}">Odznaki ${count}/${all}${fresh.length ? ' •' : ''}</button></div>
-    ${onBadges
+    <div class="seg subtabs" role="tablist">${[['path', 'Ścieżka'], ['badges', `Odznaki ${count}${fresh.length ? ' •' : ''}`], ['break', g.onBreak ? 'Przerwa •' : 'Przerwa']].map(([k, label]) =>
+      `<button role="tab" aria-selected="${tab === k}" data-action="path-tab" data-t="${k}" class="${tab === k ? 'on' : ''}">${label}</button>`).join('')}</div>
+    ${tab === 'break' ? breakBody() : ''}
+    ${tab === 'break' ? '' : onBadges
       ? `<div class="card"><div class="row spread"><h2 style="font-size:20px;color:var(--text)">Odznaki</h2><span class="stat" style="color:var(--gold)">${count}/${all}</span></div>${badges}</div>`
       : head + [0, 1, 2, 3, 4, 5].map(unit).join('') + '<p class="muted small" style="text-align:center;margin-bottom:10px">Kolejne tygodnie pojawią się tutaj same.</p>'}`;
 }
 
-function viewBreak() {
+function breakBody() {
   const t = today();
   const plus = new Date(); plus.setDate(plus.getDate() + 6);
   const type = ui.breakType || 'wakacje';
@@ -774,8 +810,7 @@ function viewBreak() {
       ${st === 'trwa' ? `<button class="btn ghost" style="width:auto;font-size:13px" data-action="end-break" data-id="${b.id}">Zakończ</button>` : ''}
       <button class="icon-btn" data-action="del-break" data-id="${b.id}" aria-label="Usuń przerwę">✕</button></div>`;
   }).join('');
-  return `<div class="top"><button class="icon-btn" data-action="tab" data-tab="path" aria-label="Wróć">‹</button><h1>Przerwa</h1></div>
-    <div class="card stack"><p class="muted">W czasie przerwy opuszczone treningi nie zerują ciągu. Dni przerwy są oznaczone na ścieżce i w planie tygodnia. Na wakacjach obowiązuje minimum bez siłowni: 2 krótkie treningi w tygodniu.</p>
+  return `<div class="card stack"><p class="muted">W czasie przerwy opuszczone treningi nie zerują ciągu. Dni przerwy są oznaczone na ścieżce i w planie tygodnia. Na wakacjach obowiązuje minimum bez siłowni: 2 krótkie treningi w tygodniu.</p>
       <div class="seg">${Object.entries(BREAK_TYPES).map(([k, v]) => `<button data-action="break-type" data-t="${k}" class="${type === k ? 'on' : ''}">${v}</button>`).join('')}</div>
       <div><label class="eyebrow" for="break-from">Od</label><input class="set-input" type="date" id="break-from" value="${t}"></div>
       <div><label class="eyebrow" for="break-to">Do (włącznie)</label><input class="set-input" type="date" id="break-to" value="${isoDate(plus)}"></div>
@@ -1196,7 +1231,7 @@ const actions = {
   async 'itv-stop'() { if (await ask('Przerwać interwały? Nie zostaną zapisane.', 'Przerwij', true)) { state.itv = null; save(); go('plan'); } },
   'summary-done'() { ui.summary = null; go('path'); },
   node(el) { ui.sel = +el.dataset.i; go('plan'); },
-  'open-break'() { go('break'); },
+  'open-break'() { ui.pathTab = 'break'; go('path'); },
   badge(el) { const x = allBadges().find((b) => b.id === el.dataset.id); if (x) badgeShow([x], false); },
   'unlock-next'() { const u = $('#unlock'); if (u && u._next) u._next(); },
   'path-tab'(el) { ui.pathTab = el.dataset.t; render(); window.scrollTo(0, 0); },

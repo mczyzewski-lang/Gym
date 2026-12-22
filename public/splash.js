@@ -1,7 +1,5 @@
 'use strict';
 /* Ekran startowy: logo z płonącym płomieniem (three.js), z płaską wersją zapasową. */
-const LOGO_FLAME = 'M270 30 C262 110 330 150 352 214 C366 190 364 160 356 136 C418 196 432 296 396 350 C368 392 318 412 258 412 C192 412 140 380 122 326 C104 270 128 222 160 186 C158 214 164 236 178 250 C170 196 190 150 216 116 C236 90 262 66 270 30 Z';
-const LOGO_COLORS = ['#7a2bd6', '#d63384', '#ff7a1a', '#ffd23f'], LOGO_SCALES = [1, 0.74, 0.5, 0.3], LOGO_DX = [0, 6, 10, 12];
 function logoLayer(i, size = 512) { // jedna warstwa płomienia na przezroczystym płótnie
   const cv = document.createElement('canvas'); cv.width = cv.height = size;
   const c = cv.getContext('2d'); c.scale(size / 512, size / 512);
@@ -27,6 +25,7 @@ function logoBell(size = 512) {
   let done = false, stop = null;
   const close = () => { if (done) return; done = true; el.classList.add('out'); setTimeout(() => { if (stop) stop(); el.remove(); }, 450); };
   el.addEventListener('click', close);
+  setTimeout(close, 5000); // bezpiecznik: ekran startowy nigdy nie zostaje na stałe
   if (reduced) { setTimeout(close, 700); return; }
   const T = await loadThree();
   const cv = el.querySelector('canvas'), stage = el.querySelector('.splash-stage');
