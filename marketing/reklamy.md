@@ -358,6 +358,18 @@ Oś tej części: nie musisz za każdym razem robić innych ćwiczeń. Siłownia
 - Nie obiecuj efektu w czasie („za trzy miesiące będziesz…"). Hook 7 mówi o ciężarze na sztandze, nie o wyglądzie, i tak ma zostać.
 - Hooki 14 i 16 trącają wstyd. Jeśli komentarze pójdą w złą stronę, zostaw 11, 12, 15 i 19.
 
-## Reels „Rutyna" (27 s)
+## Reels „Rutyna" (32 s)
 
-`marketing/reels/rutyna-v3.mp4`: trener jako prowadzący mówi do małego mikrofonu hook P1 (ujęcie w surowej, telefonowej jakości), dalej plansze z prawdziwymi ekranami aplikacji (postęp ćwiczenia, ścieżka, animacja zdobycia odznaki z dźwiękiem), przepisy jako dodatek i cena. Głos: Hubert (ElevenLabs).
+`marketing/reels/rutyna-v4.mp4`: trener w pomarańczowej koszulce idzie do kamery i mówi do małego mikrofonu (surowa, telefonowa jakość), dalej plansze z prawdziwymi ekranami aplikacji (postęp ćwiczenia, ścieżka, animacja zdobycia odznaki z dźwiękiem), przepisy jako dodatek i cena. Głos: Hubert (ElevenLabs, model v4 z tagami emocji).
+
+Tekst lektora z tagami (do ponownego nagrania):
+
+> [energetic, confrontational, raising his voice] Ej! Tak naprawdę nie potrzebujesz trenera personalnego! [sighs] Ech... [matter-of-fact] Nie ma magicznej kolejności wymyślnych ćwiczeń, żeby uzyskać świetny efekt. [firm, emphatic] W rzeczywistości siłownia to powtarzalność. Te same ćwiczenia, tydzień po tygodniu. Zmienia się tylko jedno: ciężar albo liczba powtórzeń. [upbeat] Aplikacja prowadzi Cię ścieżką: trening po treningu, seria po serii. Odhaczasz i zbierasz odznaki za regularność. A do tego przepisy przeliczone na Twoje kalorie. [confident] Pierwszy miesiąc: dziewięć złotych. Link pod filmem.
+
+## Wtrącenia na start (doklej przed dowolnym hookiem)
+- „Ej! Tak naprawdę…"
+- „Ech… W rzeczywistości…"
+- „Słuchaj, tak naprawdę…"
+- „Dobra, powiem to wprost:"
+- „Serio? Dalej szukasz nowego planu?"
+- „Nie ma magicznej kolejności wymyślnych ćwiczeń. W rzeczywistości siłownia to…"
