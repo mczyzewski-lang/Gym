@@ -360,7 +360,7 @@ Oś tej części: nie musisz za każdym razem robić innych ćwiczeń. Siłownia
 
 ## Reels „Rutyna" (32 s)
 
-`marketing/reels/rutyna-v8.mp4`: trener w pomarańczowej koszulce idzie do kamery i mówi tylko hook („Tak naprawdę nie potrzebujesz trenera personalnego!"). Dalej body w animacji: kartka z zeszytu z długą, ręcznie pisaną listą wymyślnych ćwiczeń zostaje skreślona i przybita pieczątką „Nie ma magicznych ćwiczeń", potem prawdziwe ekrany aplikacji (postęp ćwiczenia, ścieżka, animacja zdobycia odznaki z dźwiękiem), przepisy jako dodatek i cena. Głos: Hubert (ElevenLabs, model v4 z tagami emocji).
+`marketing/reels/rutyna-v9.mp4`: trener w pomarańczowej koszulce idzie do kamery i mówi tylko hook („Tak naprawdę nie potrzebujesz trenera personalnego!"). Dalej body w animacji: kartka z zeszytu z długą, ręcznie pisaną listą wymyślnych ćwiczeń zostaje skreślona i przybita pieczątką „Nie ma magicznych ćwiczeń", potem plansze w 3D (kafle treningów A/B/C obracające się co tydzień, sztanga z dokładanymi talerzami i licznik powtórzeń, ścieżka spływająca w stronę widza) i prawdziwa animacja zdobycia odznaki z dźwiękiem, przepisy jako dodatek i cena. Głos: Hubert (ElevenLabs, model v4 z tagami emocji).
 
 Tekst lektora z tagami (do ponownego nagrania):
 
