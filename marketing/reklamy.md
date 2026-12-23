@@ -302,3 +302,7 @@ Pierwsza zmontowana reklama: `marketing/reels/spaghetti.mp4` (pion 9:16, 1080×1
 | 24–28 s | Plansza z ceną | „Pierwszy miesiąc: dziewięć złotych. Link pod filmem." |
 
 Narracja jest w drugiej osobie i nie twierdzi, że mówiący jest trenerem ani że sam tak schudł, więc nie jest zmyślonym świadectwem. Postać jest wygenerowana: przy publikacji zaznacz treść jako stworzoną przez AI (Meta i TikTok mają do tego przełącznik).
+
+## Wersja 2 reelsa (28 s)
+
+`marketing/reels/spaghetti-v2.mp4`: hook to nakręcone ujęcie trenera w domowej siłowni (`hook-wideo.mp4`, 5 s), dalej animowany explainer w czterech krokach (dane, kalorie i białko, 240 przepisów, gramatury i posiłki), plan treningów i plansza z ceną. Narracja: głos „Oscar" z ElevenLabs, w tle muzyka i efekty. Próbki dziesięciu głosów do wyboru są w `marketing/reels/glosy/`.
