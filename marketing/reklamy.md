@@ -74,6 +74,8 @@ Każda grupa hooków ma swój wariant strony, żeby nagłówek zgadzał się z r
 >
 > Dlatego zrobiłem aplikację. Mówi Ci, co robić na każdym treningu, seria po serii. Pamięta Twoje ciężary i podpowiada, kiedy dołożyć. A do tego jest zrobiona jak gra: seria dni z rzędu, odznaki, fanfary po każdym ćwiczeniu. Żeby chciało Ci się wracać.
 >
+> Jedzenie też masz policzone. Wpisujesz wagę, wzrost i cel, a aplikacja przelicza 240 zwykłych przepisów na Twoje kalorie i białko. Dostajesz gramatury na śniadanie, lunch, obiad i kolację.
+>
 > Pierwszy miesiąc kosztuje 9 zł. Potem 49 zł miesięcznie, czyli mniej niż jedna godzina z trenerem. Rezygnujesz, kiedy chcesz.
 >
 > Link pod filmem. Widzimy się na siłowni.
@@ -81,7 +83,7 @@ Każda grupa hooków ma swój wariant strony, żeby nagłówek zgadzał się z r
 **Wersja krótka (15–20 s):**
 
 > [HOOK]
-> Pierwszy rok to te same ćwiczenia, coraz większy ciężar i regularność. Nic więcej. Trudne jest tylko to, żeby nie odpuścić, więc zrobiłem aplikację, która prowadzi Cię seria po serii i nagradza jak gra. 9 zł za pierwszy miesiąc. Link pod filmem.
+> Pierwszy rok to te same ćwiczenia, coraz większy ciężar i regularność. Nic więcej. Trudne jest tylko to, żeby nie odpuścić, więc zrobiłem aplikację, która prowadzi Cię seria po serii, nagradza jak gra i przelicza przepisy na Twoje kalorie. 9 zł za pierwszy miesiąc. Link pod filmem.
 
 ## Body 2 – nuda, która działa (do hooków E), ok. 35–45 s
 
@@ -95,6 +97,8 @@ Każda grupa hooków ma swój wariant strony, żeby nagłówek zgadzał się z r
 >
 > Więc nudę oddałem aplikacji. Ona pamięta ciężary, mówi, co dziś robię, a za każdą serię dostaję iskry, odznaki i brawa. Brzmi głupio. Ale nie opuściłem przez to treningu.
 >
+> Z jedzeniem zrobiłem to samo. Zamiast kolejnej diety są zwykłe przepisy, a aplikacja przelicza porcje na moje kalorie i białko. Nic nie liczę sam.
+>
 > Możesz ją mieć za 9 zł za pierwszy miesiąc, potem 49 zł. Link pod filmem.
 
 ## Body 3 – siłownia jak gra (do hooków F), ok. 30–40 s
@@ -107,6 +111,8 @@ Każda grupa hooków ma swój wariant strony, żeby nagłówek zgadzał się z r
 >
 > Sam plan jest prosty i ten sam przez cały rok, bo na początku nic więcej nie trzeba. Aplikacja prowadzi Cię seria po serii i pamięta ciężary.
 >
+> Jest też kuchnia: 240 przepisów przeliczonych na Twoje kalorie i białko, z gramaturą każdego składnika. Ulubione oznaczasz ogniem.
+>
 > 9 zł za pierwszy miesiąc, potem 49. Link pod filmem. Zobacz, ile dni z rzędu wytrzymasz.
 
 ---
@@ -115,6 +121,7 @@ Każda grupa hooków ma swój wariant strony, żeby nagłówek zgadzał się z r
 - Link pod filmem. 9 zł za pierwszy miesiąc.
 - Sprawdź przez miesiąc za 9 zł. Jak nie podejdzie, rezygnujesz.
 - Kliknij i zacznij dziś. Pierwszy trening masz rozpisany.
+- Plan treningów i przepisy policzone na Twoje kalorie. 9 zł za pierwszy miesiąc.
 
 ## Na co uważać
 - **Grupa D („okłamuje")** jest najbardziej klikalna i najbardziej ryzykowna. Meta i TikTok potrafią odrzucać reklamy, które atakują grupę zawodową albo sugerują oszustwo. Hooki 19–21 celują w mit, a nie w ludzi, i są bezpieczniejsze niż 18.
@@ -279,3 +286,19 @@ Dlatego zamiast kolejnego pakietu jest aplikacja. Odpowiadasz na dwa pytania, do
 - **Hooki 68, 75 i 82** zawierają konkretne twierdzenia („przez lata sprzedawałem", „na szkoleniu uczą nas", „policzyłem"). Zostaw je tylko, jeśli są prawdą o osobie, która je wypowiada.
 - **Kwota 150 zł za godzinę** w body jest orientacyjna. Sprawdź stawki w swoim mieście.
 - **Grupa N uderza w całą branżę.** Daje zasięg, ale ściągnie komentarze trenerów. Grupa O jest najbezpieczniejsza i najbardziej wiarygodna.
+
+---
+
+# Część 4: gotowy reels „Spaghetti na redukcji" (28 s)
+
+Pierwsza zmontowana reklama: `marketing/reels/spaghetti.mp4` (pion 9:16, 1080×1920), sama narracja: `marketing/reels/spaghetti-narracja.mp3`. Hook to nr 46 z grupy I, kieruj na `/start/?k=dieta`.
+
+| Czas | Obraz | Głos |
+|---|---|---|
+| 0–5 s | Trener we fioletowej koszulce, w siłowni, z talerzem spaghetti | „Spaghetti bolognese na redukcji? Tak. Tylko z policzoną porcją." |
+| 5–13 s | Kalkulator w aplikacji, potem lista przepisów | „Wpisujesz wagę, wzrost i cel. Aplikacja przelicza przepisy na Twoje kalorie i białko." |
+| 13–20 s | Okno przepisu: zdjęcie, potem gramatury składników | „Dwieście czterdzieści zwykłych dań, z gramaturą na śniadanie, lunch, obiad i kolację." |
+| 20–24 s | Ekran treningu, potem trener z hantlami | „Do tego plan treningów, seria po serii." |
+| 24–28 s | Plansza z ceną | „Pierwszy miesiąc: dziewięć złotych. Link pod filmem." |
+
+Narracja jest w drugiej osobie i nie twierdzi, że mówiący jest trenerem ani że sam tak schudł, więc nie jest zmyślonym świadectwem. Postać jest wygenerowana: przy publikacji zaznacz treść jako stworzoną przez AI (Meta i TikTok mają do tego przełącznik).
