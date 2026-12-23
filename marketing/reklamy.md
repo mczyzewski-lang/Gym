@@ -306,3 +306,58 @@ Narracja jest w drugiej osobie i nie twierdzi, że mówiący jest trenerem ani �
 ## Wersja 2 reelsa (28 s)
 
 `marketing/reels/spaghetti-v2.mp4`: hook to nakręcone ujęcie trenera w domowej siłowni (`hook-wideo.mp4`, 5 s), dalej animowany explainer w czterech krokach (dane, kalorie i białko, 240 przepisów, gramatury i posiłki), plan treningów i plansza z ceną. Narracja: głos „Oscar" z ElevenLabs, w tle muzyka i efekty. Próbki dziesięciu głosów do wyboru są w `marketing/reels/glosy/`.
+
+# Część 5: zmiana myślenia („to samo, tylko mocniej") i Multisport
+
+Oś tej części: nie musisz za każdym razem robić innych ćwiczeń. Siłownia to powtarzalność. Robisz to samo, zmienia się tylko intensywność: ciężar albo liczba powtórzeń. Każdy hook poniżej prowadzi do tej samej myśli, więc pasuje do Body 7.
+
+## P. „Nie musisz robić innych ćwiczeń"
+1. Nie potrzebujesz trenera personalnego. I nie musisz co tydzień robić innych ćwiczeń.
+2. Jeśli co trening robisz coś innego, to nie trenujesz. Zwiedzasz siłownię.
+3. Najlepszy plan na siłownię jest nudny. Te same ćwiczenia, tydzień po tygodniu.
+4. Nie zmieniaj ćwiczeń. Zmieniaj ciężar.
+5. Nowe ćwiczenie co tydzień to najprostszy sposób, żeby nie wiedzieć, czy robisz postęp.
+6. Siłownia to nie kreatywność. To powtarzalność.
+7. Wiesz, po czym poznać dobry plan? Za trzy miesiące robisz to samo, tylko z większym ciężarem.
+8. Przestań szukać nowych ćwiczeń. Dołóż dwa i pół kilo do starych.
+9. „Trzeba zaskakiwać mięśnie"? Wystarczy im dokładać.
+10. Ten sam trening, ta sama kolejność, jedno powtórzenie więcej. Tyle.
+
+## R. Multisport: „masz kartę, nie masz planu"
+11. Masz Multisporta, ale nie byłeś na siłowni od miesięcy?
+12. Masz Multisporta, ale nie wiesz, co robić na siłowni, żeby był efekt?
+13. Karta Multisport leży w portfelu, a Ty dalej „zaczynasz od poniedziałku"?
+14. Masz Multisporta i chodzisz, ale od roku wyglądasz tak samo?
+15. Wejście na siłownię masz już opłacone. Brakuje Ci tylko planu.
+16. Co miesiąc schodzi Ci z pensji za Multisporta. Kiedy ostatnio z niego skorzystałeś?
+17. Masz Multisporta i wchodzisz na siłownię bez pomysłu, co dziś zrobić?
+18. Masz Multisporta, ale na siłowni kończysz na bieżni, bo nie wiesz, co dalej?
+19. Karta jest. Siłownia jest. Nie ma rutyny.
+20. Masz Multisporta? To masz już wszystko oprócz jednego: planu, który powtarzasz.
+
+## Body 7: zmiana myślenia (do grup P i R), ok. 30–40 s
+
+> Większość ludzi myśli, że na siłowni trzeba ciągle robić coś nowego. Nowy plan, nowe ćwiczenia, nowa rozpiska z internetu.
+>
+> Jest odwrotnie. Siłownia to powtarzalność. Te same ćwiczenia, tydzień po tygodniu. Zmienia się tylko jedno: ciężar albo liczba powtórzeń.
+>
+> Dlatego nie potrzebujesz trenera, który co tydzień wymyśla coś innego. Potrzebujesz planu, który powtarzasz, i miejsca, w którym widzisz, że dokładasz.
+>
+> Aplikacja daje Ci gotowy plan i prowadzi ścieżką: trening po treningu, seria po serii. Pamięta, ile zrobiłeś ostatnio, i mówi, co dołożyć dziś. Za regularność zbierasz odznaki.
+>
+> Do tego przepisy przeliczone na Twoje kalorie.
+>
+> Pierwszy miesiąc: 9 zł. Link pod filmem.
+
+**Wersja pod Multisport (podmień pierwszy akapit):**
+
+> Masz już opłacone wejście na siłownię. Nie brakuje Ci karty ani sprzętu. Brakuje Ci planu, który po prostu powtarzasz.
+
+## Na co uważać w tej części
+- „Multisport" to znak towarowy Benefit Systems. W tekście mów o posiadaniu karty („masz Multisporta"), nie sugeruj współpracy ani partnerstwa, nie używaj ich logo i kolorów w kreacji.
+- Nie obiecuj efektu w czasie („za trzy miesiące będziesz…"). Hook 7 mówi o ciężarze na sztandze, nie o wyglądzie, i tak ma zostać.
+- Hooki 14 i 16 trącają wstyd. Jeśli komentarze pójdą w złą stronę, zostaw 11, 12, 15 i 19.
+
+## Reels „Rutyna" (27 s)
+
+`marketing/reels/rutyna-v2.mp4`: trener jako prowadzący mówi do małego mikrofonu hook P1, dalej plansze z prawdziwymi ekranami aplikacji (postęp ćwiczenia, ścieżka, odznaki), przepisy jako dodatek i cena. Głos: Hubert (ElevenLabs).
