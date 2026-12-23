@@ -345,7 +345,7 @@ Oś tej części: nie musisz za każdym razem robić innych ćwiczeń. Siłownia
 >
 > Aplikacja daje Ci gotowy plan i prowadzi ścieżką: trening po treningu, seria po serii. Pamięta, ile zrobiłeś ostatnio, i mówi, co dołożyć dziś. Za regularność zbierasz odznaki.
 >
-> Do tego przepisy przeliczone na Twoje kalorie.
+> Do tego ponad 200 przepisów z policzoną dla Ciebie gramaturą.
 >
 > Pierwszy miesiąc: 9 zł. Link pod filmem.
 
@@ -360,11 +360,11 @@ Oś tej części: nie musisz za każdym razem robić innych ćwiczeń. Siłownia
 
 ## Reels „Rutyna" (32 s)
 
-`marketing/reels/rutyna-v10.mp4`: trener w pomarańczowej koszulce idzie do kamery i mówi tylko hook („Tak naprawdę nie potrzebujesz trenera personalnego!"). Dalej body w animacji: kartka z zeszytu z długą, ręcznie pisaną listą wymyślnych ćwiczeń zostaje skreślona i przybita pieczątką „Nie ma magicznych ćwiczeń", potem plansze w 3D (kafle treningów A/B/C obracające się co tydzień, sztanga z dokładanymi talerzami i licznik powtórzeń, ścieżka spływająca w stronę widza, a obok stos pięciu „surowych” zdjęć trenera od marca 2025 do lipca 2026 z podpisem „wizualizacja · postać AI”; zdjęcia źródłowe: `marketing/trenerzy/on-progres/`) i prawdziwa animacja zdobycia odznaki z dźwiękiem, przepisy jako dodatek i cena. Głos: Hubert (ElevenLabs, model v4 z tagami emocji).
+`marketing/reels/rutyna-v11.mp4`: trener w pomarańczowej koszulce idzie do kamery i mówi tylko hook („Tak naprawdę nie potrzebujesz trenera personalnego!"). Dalej body w animacji: kartka z zeszytu z długą, ręcznie pisaną listą wymyślnych ćwiczeń zostaje skreślona i przybita pieczątką „Nie ma magicznych ćwiczeń", potem plansze w 3D (kafle treningów A/B/C obracające się co tydzień, sztanga z dokładanymi talerzami i licznik powtórzeń, ścieżka spływająca w stronę widza, a obok stos pięciu „surowych” zdjęć trenera od marca 2025 do lipca 2026 z podpisem „wizualizacja · postać AI”; zdjęcia źródłowe: `marketing/trenerzy/on-progres/`) i prawdziwa animacja zdobycia odznaki z dźwiękiem, przepisy jako dodatek i cena. Głos: Hubert (ElevenLabs, model v4 z tagami emocji).
 
 Tekst lektora z tagami (do ponownego nagrania):
 
-> [energetic, confrontational, raising his voice] Tak naprawdę nie potrzebujesz trenera personalnego! [matter-of-fact, natural] Nie ma magicznych ćwiczeń ani setek kombinacji, które trzeba zaliczyć, żeby był efekt. [firm, emphatic] W rzeczywistości siłownia to powtarzalność. Te same ćwiczenia, tydzień po tygodniu. Zmienia się tylko jedno: ciężar albo liczba powtórzeń. [upbeat] Aplikacja pomaga Ci tę powtarzalność utrzymać. Masz ścieżkę: trening po treningu, seria po serii. Odhaczasz i zbierasz odznaki za regularność. A do tego przepisy przeliczone na Twoje kalorie. [confident] Pierwszy miesiąc: dziewięć złotych. Link pod filmem.
+> [energetic, confrontational, raising his voice] Tak naprawdę nie potrzebujesz trenera personalnego! [matter-of-fact, natural] Nie ma magicznych ćwiczeń ani setek kombinacji, które trzeba zaliczyć, żeby był efekt. [firm, emphatic] W rzeczywistości siłownia to powtarzalność. Te same ćwiczenia, tydzień po tygodniu. Zmienia się tylko jedno: ciężar albo liczba powtórzeń. [upbeat] Aplikacja pomaga Ci tę powtarzalność utrzymać. Masz ścieżkę: trening po treningu, seria po serii. Odhaczasz i zbierasz odznaki za regularność. A do tego ponad dwieście przepisów z policzoną dla Ciebie gramaturą. [confident] Pierwszy miesiąc: dziewięć złotych. Link pod filmem.
 
 ## Wtrącenia na start (doklej przed dowolnym hookiem)
 - „Ej! Tak naprawdę…"
