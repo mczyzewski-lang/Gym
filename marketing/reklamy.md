@@ -360,4 +360,4 @@ Oś tej części: nie musisz za każdym razem robić innych ćwiczeń. Siłownia
 
 ## Reels „Rutyna" (27 s)
 
-`marketing/reels/rutyna-v2.mp4`: trener jako prowadzący mówi do małego mikrofonu hook P1, dalej plansze z prawdziwymi ekranami aplikacji (postęp ćwiczenia, ścieżka, odznaki), przepisy jako dodatek i cena. Głos: Hubert (ElevenLabs).
+`marketing/reels/rutyna-v3.mp4`: trener jako prowadzący mówi do małego mikrofonu hook P1 (ujęcie w surowej, telefonowej jakości), dalej plansze z prawdziwymi ekranami aplikacji (postęp ćwiczenia, ścieżka, animacja zdobycia odznaki z dźwiękiem), przepisy jako dodatek i cena. Głos: Hubert (ElevenLabs).
