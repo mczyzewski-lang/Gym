@@ -360,11 +360,11 @@ Oś tej części: nie musisz za każdym razem robić innych ćwiczeń. Siłownia
 
 ## Reels „Rutyna" (30 s)
 
-`marketing/reels/rutyna-v6.mp4`: trener w pomarańczowej koszulce idzie do kamery i mówi tylko hook („Ej! Tak naprawdę nie potrzebujesz trenera personalnego!"). Dalej body w animacji: lista wymyślnych ćwiczeń szarzeje i zostaje przekreślona, potem prawdziwe ekrany aplikacji (postęp ćwiczenia, ścieżka, animacja zdobycia odznaki z dźwiękiem), przepisy jako dodatek i cena. Głos: Hubert (ElevenLabs, model v4 z tagami emocji).
+`marketing/reels/rutyna-v7.mp4`: trener w pomarańczowej koszulce idzie do kamery i mówi tylko hook („Ej! Tak naprawdę nie potrzebujesz trenera personalnego!"). Dalej body w animacji: kartka z zeszytu z długą, ręcznie pisaną listą wymyślnych ćwiczeń zostaje skreślona i przybita pieczątką „Nie ma magicznych ćwiczeń", potem prawdziwe ekrany aplikacji (postęp ćwiczenia, ścieżka, animacja zdobycia odznaki z dźwiękiem), przepisy jako dodatek i cena. Głos: Hubert (ElevenLabs, model v4 z tagami emocji).
 
 Tekst lektora z tagami (do ponownego nagrania):
 
-> [energetic, confrontational, raising his voice] Ej! Tak naprawdę nie potrzebujesz trenera personalnego! [matter-of-fact, natural] Nie ma magicznej kolejności wymyślnych ćwiczeń, żeby uzyskać świetny efekt. [firm, emphatic] W rzeczywistości siłownia to powtarzalność. Te same ćwiczenia, tydzień po tygodniu. Zmienia się tylko jedno: ciężar albo liczba powtórzeń. [upbeat] Aplikacja prowadzi Cię ścieżką: trening po treningu, seria po serii. Odhaczasz i zbierasz odznaki za regularność. A do tego przepisy przeliczone na Twoje kalorie. [confident] Pierwszy miesiąc: dziewięć złotych. Link pod filmem.
+> [energetic, confrontational, raising his voice] Ej! Tak naprawdę nie potrzebujesz trenera personalnego! [matter-of-fact, natural] Nie ma magicznych ćwiczeń ani setek kombinacji, które trzeba zaliczyć, żeby był efekt. [firm, emphatic] W rzeczywistości siłownia to powtarzalność. Te same ćwiczenia, tydzień po tygodniu. Zmienia się tylko jedno: ciężar albo liczba powtórzeń. [upbeat] Aplikacja prowadzi Cię ścieżką: trening po treningu, seria po serii. Odhaczasz i zbierasz odznaki za regularność. A do tego przepisy przeliczone na Twoje kalorie. [confident] Pierwszy miesiąc: dziewięć złotych. Link pod filmem.
 
 ## Wtrącenia na start (doklej przed dowolnym hookiem)
 - „Ej! Tak naprawdę…"
