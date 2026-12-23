@@ -485,6 +485,7 @@ body.locked #view, body.locked #tabs { display: none; }
 .learn summary { font-size: 18px; color: var(--text); }
 .learn p { color: #c9d6de; line-height: 1.55; }
 .learn p b { color: var(--text); }
+.learn-video { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 12px; border-radius: 14px; border: 2px solid var(--line); background: var(--bg); }
 .video-slot { margin-top: 12px; aspect-ratio: 16 / 9; border-radius: 14px; border: 2px dashed var(--line); background: linear-gradient(135deg, #1a1430, #2a1a14); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 12px; }
 .video-slot .play { width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,.1); display: grid; place-items: center; font-size: 20px; padding-left: 4px; color: var(--orange); }
 .video-slot b { font-size: 15px; }

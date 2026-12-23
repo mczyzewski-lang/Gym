@@ -30,7 +30,7 @@ const SESSION_DAYS = 180;
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml',
+  '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.svg': 'image/svg+xml',
   '.webmanifest': 'application/manifest+json', '.json': 'application/json',
 };
 
@@ -400,10 +400,17 @@ http.createServer((req, res) => {
         res.end(html);
       });
     }
-    res.writeHead(200, {
-      'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream',
-      'Cache-Control': 'no-cache',
-    });
+    const type = TYPES[path.extname(file)] || 'application/octet-stream';
+    // iOS odtwarza wideo tylko wtedy, gdy serwer obsługuje zakresy bajtów
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    if (range && (range[1] || range[2])) {
+      let start = range[1] ? +range[1] : Math.max(0, buf.length - +range[2]);
+      let end = range[1] && range[2] ? Math.min(+range[2], buf.length - 1) : buf.length - 1;
+      if (start >= buf.length || start > end) { res.writeHead(416, { 'Content-Range': `bytes */${buf.length}` }); return res.end(); }
+      res.writeHead(206, { 'Content-Type': type, 'Cache-Control': 'no-cache', 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${start}-${end}/${buf.length}`, 'Content-Length': end - start + 1 });
+      return res.end(buf.subarray(start, end + 1));
+    }
+    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache', 'Accept-Ranges': 'bytes' });
     res.end(buf);
   });
 }).listen(PORT, () => console.log(`Gym: http://localhost:${PORT} (płatności: ${PAY ? 'włączone' : 'wyłączone – rejestracja z kodem zaproszenia'}, dane: ${DATA_DIR})`));

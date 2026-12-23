@@ -218,9 +218,9 @@ function amountLabel(id, g) {
 }
 
 /* ---------- Widoki ---------- */
-const videoSlot = (title) => `<div class="video-slot" role="img" aria-label="Miejsce na film: ${title}"><span class="play">▶</span><b>${title}</b><small>Film wkrótce</small></div>`;
+const videoSlot = (title, n) => `<video class="learn-video" controls playsinline preload="none" poster="video/podstawy-${n}.jpg" src="video/podstawy-${n}.mp4" aria-label="Film: ${title}"></video>`;
 const LEARN = [
-  ['Jak rosną mięśnie', 'Jak rosną mięśnie – w 2 minuty',
+  ['Jak rosną mięśnie', 'Jak rosną mięśnie – w pół minuty',
     ['Mięsień rośnie, gdy dostaje trzy sygnały naraz: <b>bodziec</b> (ciężki trening, trochę cięższy niż ostatnio), <b>budulec</b> (białko) i <b>energię</b> (wystarczająco kalorii).',
       'Na treningu niczego nie budujesz. Tam tylko dajesz sygnał. Budowa dzieje się potem, przez kolejne 24–48 godzin, głównie gdy śpisz.',
       'Dlatego bez jedzenia i snu nawet najlepszy plan stoi w miejscu. A z dobrym jedzeniem rośnie się nawet na bardzo prostym.']],
@@ -247,7 +247,7 @@ const LEARN = [
       'Pij wodę, śpij 7–8 godzin i nie szukaj idealnej diety. Dobra dieta, której się trzymasz, wygrywa z idealną, którą rzucasz po dwóch tygodniach.']],
 ];
 function foodLearn() {
-  return LEARN.map(([title, video, paras], i) => `<details class="card learn"${i === 0 ? ' open' : ''}><summary>${title}</summary>${videoSlot(video)}${paras.map((p) => `<p>${p}</p>`).join('')}</details>`).join('')
+  return LEARN.map(([title, video, paras], i) => `<details class="card learn"${i === 0 ? ' open' : ''}><summary>${title}</summary>${videoSlot(video, i + 1)}${paras.map((p) => `<p>${p}</p>`).join('')}</details>`).join('')
     + '<p class="muted small" style="margin:4px 4px 14px">To ogólne zasady dla zdrowych dorosłych. Przy chorobach, w ciąży albo poniżej 18 lat ustal dietę z lekarzem lub dietetykiem.</p>';
 }
 const macroRow = (m) => `<div class="macros"><span><b>${Math.round(m.kcal)}</b> kcal</span><span><b>${Math.round(m.p)} g</b> białka</span><span><b>${Math.round(m.c)} g</b> węgl.</span><span><b>${Math.round(m.f)} g</b> tłuszczu</span></div>`;
